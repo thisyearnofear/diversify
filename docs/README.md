@@ -30,6 +30,7 @@ Exchange pair, ticket, and receipt specification.
 | **[`archive/submissions/`](./archive/submissions/)** | Dated submission artifacts, including the closed HackMeridian Stellar evidence record. |
 | **[`archive/tracks/hackmeridian-2026-10-execution-plan.md`](./archive/tracks/hackmeridian-2026-10-execution-plan.md)** | Closed dated execution plan for the Stellar/currency/voice event work. Reference only. |
 | **[`archive/tracks/trendspider-hackathon-2026-10.md`](./archive/tracks/trendspider-hackathon-2026-10.md)** | Closed dated evaluation; no indicator shipped. Reference only. |
+| **[`archive/tracks/kite-serv-builder-rewards-2026-12.md`](./archive/tracks/kite-serv-builder-rewards-2026-12.md)** | Active evaluation of the Kite × SERV Builder Rewards program. Event material; not roadmap. |
 | **[`archive/strategy-2026-07.md`](./archive/strategy-2026-07.md)** | Dated SME FX market evidence and competitive gap. Figures require re-verification before reuse. |
 | **[`archive/monetisation-plan-2026-09.md`](./archive/monetisation-plan-2026-09.md)** | Superseded monetisation plan; current forward work is in `plan.md`. |
 | **[`tangem-build-night.md`](./tangem-build-night.md)** | Tangem Build Night working doc: offline-by-default invoice-coverage rehearsal for existing Tangem holders; flag-gated technical surfaces and private operator CLIs documented inside. Event material; never part of the core set. |
