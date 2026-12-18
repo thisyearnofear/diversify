@@ -249,6 +249,51 @@ Operational rules:
 8. The Elysium hackathon's event-specific application of this policy is in
    [`archive/tracks/elysium-precompiles-hackathon-2027-01.md`](./archive/tracks/elysium-precompiles-hackathon-2027-01.md).
 
+### 1.8 Elysium rehearsal runbook
+
+Event detail stays in the archive track note; this is the operational minimum.
+
+```bash
+node scripts/elysium/probe-el1read.mjs --json
+```
+
+`--require-market` exits nonzero until at least one market-data read succeeds.
+The default testnet indexes are SOL/BTC/ETH/HYPE `0,3,4,135`; HyperCore mainnet
+uses different indexes (HYPE perp `159`), so never carry indexes across
+environments.
+
+After a deployer has testnet HYPE, deploy from the Daytona checkout with env
+injection rather than copied dotenv files:
+
+```bash
+cd /work/diversifi
+/root/.foundry/bin/forge script scripts/DeployElysiumLiquidityGate.s.sol   --rpc-url elysium_testnet --broadcast
+```
+
+Record the deployer, contract address, transaction hash, block, gas, and RPC
+endpoint host. Blockscout verification, once the address exists:
+
+```bash
+/root/.foundry/bin/forge verify-contract <gate-address>   contracts/ElysiumLiquidityGate.sol:ElysiumLiquidityGate   --chain 99801 --verifier blockscout   --verifier-url https://testnet.elysium.kinetiq.xyz/api/ --watch
+```
+
+For the mandate/evaluation rehearsal, use `PRIVATE_KEY` for the mandate owner
+and a separate testnet-only `ELYSIUM_EVIDENCE_SIGNER_KEY` for evidence. First
+create the mandate and simulate the evaluation without broadcasting it:
+
+```bash
+pnpm rehearse-elysium-gate -- --create-mandate   --gate <gate-address> --out .perch/elysium/rehearsal.json
+```
+
+Then rerun with the returned `--mandate-id` and add `--broadcast` only when the
+simulation and access-list evidence are correct. `--create-mandate` is itself
+an explicit chain write; `--broadcast` controls the evaluation transaction. In
+Daytona, pass secrets through `daytona sandbox exec --env KEY=VALUE` entries or
+the operator's secret mechanism, never through committed dotenv files, shell
+history containing literal key material, or sandbox images. Do not treat a
+successful artifact as positive precompile proof unless it contains a successful
+evaluation transaction hash and `positivePrecompileProof: true`.
+
 ---
 
 ## 2. Environment variables
@@ -280,7 +325,8 @@ commit — see [§7 security hardening](#75-security-hardening).
 | `COINGECKO_API_KEY` | server | — | CoinGecko API key for rate-limited market/onchain evidence reads. Server-only; the Elysium hackathon evidence assembler must use this key, the hackathon Analyst key, or official MCP — never a committed key. |
 | `ELYSIUM_TESTNET_RPC_URL` | server/script | `https://testnet-rpc.elysium.kinetiq.xyz` | Optional override for Elysium testnet scripts/probes (`scripts/elysium/probe-el1read.mjs`, chain 99801). Public default; use Alchemy/dRPC if rate limits or availability require it. |
 | `ELYSIUM_MAINNET_RPC_URL` | server/script | `https://rpc.elysium.kinetiq.xyz` | Optional override for Elysium mainnet scripts/probes (chain 99901). Do not point write paths here without an explicit deployment decision. |
-| `ELYSIUM_EVIDENCE_SIGNER_KEY` | server/script | — | Testnet-only evidence signer for `scripts/elysium/assemble-coingecko-evidence.ts --sign`; it signs the EIP-712 liquidity evidence struct verified by `ElysiumLiquidityGate`. Never use a funded mainnet key and never commit or print the value. |
+| `ELYSIUM_EVIDENCE_SIGNER_KEY` | server/script | — | Testnet-only evidence signer for `scripts/elysium/assemble-coingecko-evidence.ts --sign` and `scripts/elysium/rehearse-liquidity-gate.ts`; it signs the EIP-712 liquidity evidence struct verified by `ElysiumLiquidityGate`. Use a separate testnet-only key where possible. Never use a funded mainnet key and never commit or print the value. |
+| `ELYSIUM_GATE_ADDRESS` | server/script | — | Deployed `ElysiumLiquidityGate` address used as the default `--gate` for the rehearsal CLI. Public contract address, not a secret. Empty until a real testnet deployment exists. |
 | `GUARDIAN_CONFIDENCE_THRESHOLD` | server | `0.6` | Prevents low-confidence auto-execution. |
 | `GUARDIAN_SESSION_PRIVATE_KEY` | server | — | Dedicated ERC-4337 session-signer key; its address is what users grant Advanced Permissions to (autonomy path, §1.6). |
 | `AA_BUNDLER_URL` / `AA_BUNDLER_URL_<chainId>` | server | — | Per-autonomy-chain ERC-4337 bundler for redeeming ERC-7715 delegations. |

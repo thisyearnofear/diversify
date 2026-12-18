@@ -72,6 +72,18 @@ core roadmap.
   changed-file ESLint were clean remotely. HYPE's CoinGecko reserve fields are
   null/zero because the venue is an order book, so executable depth remains an
   EL1Read responsibility rather than a claimed CoinGecko measurement.
+- Added the offline EL1Read access-list encoder and end-to-end rehearsal CLI.
+  The encoder covers exact 32-byte declarations plus inferred `0xE16` chunking
+  for multiword inputs; focused tests pass **6/6**. The maximum seven-page gate
+  declaration uses 11 distinct reads and 32 slots (~72,800 intrinsic gas). The
+  rehearsal CLI creates/reuses a mandate, signs live evidence, simulates
+  evaluation, compares RPC-discovered access lists when possible, persists
+  gitignored artifacts, and broadcasts the evaluation only with `--broadcast` (`--create-mandate` is a separate explicit chain write). Root typecheck
+  and changed-file ESLint passed remotely. This is ready for a funded testnet
+  rehearsal but remains unproven: no deployer gas, no deployed gate, no live
+  market-data read, and no real access-list validation yet. Asset-index review
+  also found environment differences: HYPE perp is `135` on HyperCore testnet
+  and `159` on mainnet, so the CLI defaults accordingly.
 
 ### Documentation consolidation: close the event layer (2026-11-27)
 

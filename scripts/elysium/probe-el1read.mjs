@@ -26,7 +26,7 @@ function usage() {
 
 Options:
   --rpc <url|testnet|mainnet>  Elysium RPC (default: testnet or ELYSIUM_TESTNET_RPC_URL)
-  --indices <list>             Perp indexes to probe (default: 0,3,4)
+  --indices <list>             Perp indexes to probe (default: 0,3,4,135)
   --timeout-ms <ms>            RPC timeout per request (default: 10000)
   --json                       Print machine-readable JSON only
   --require-market             Exit 2 if no markPx read succeeds
@@ -37,7 +37,7 @@ Options:
 function parseArgs(argv) {
   const args = {
     rpc: process.env.ELYSIUM_TESTNET_RPC_URL || RPCS.testnet,
-    indices: [0, 3, 4],
+    indices: [0, 3, 4, 135],
     timeoutMs: 10_000,
     json: false,
     requireMarket: false,
@@ -104,6 +104,14 @@ function displayBigInt(value) {
 function decodeHexQuantity(value) {
   if (typeof value !== 'string' || !/^0x[0-9a-fA-F]+$/.test(value)) return null;
   return displayBigInt(BigInt(value));
+}
+
+function rpcEndpointHost(rpcUrl) {
+  try {
+    return new URL(rpcUrl).host;
+  } catch {
+    return 'invalid-url';
+  }
 }
 
 function unifiedPerpAsset(perp) {
@@ -231,7 +239,7 @@ async function main() {
 
   const report = {
     probedAt: new Date().toISOString(),
-    rpcUrl: args.rpc,
+    rpcEndpointHost: rpcEndpointHost(args.rpc),
     chainId: chainId.ok
       ? decodeHexQuantity(chainId.result) ?? { error: 'missing or invalid eth_chainId result' }
       : { error: errorMessage(chainId) },
@@ -268,7 +276,7 @@ async function main() {
     console.log(JSON.stringify(report, null, 2));
   } else {
     console.log(`Elysium EL1Read probe — ${report.probedAt}`);
-    console.log(`rpc: ${args.rpc}`);
+    console.log(`rpc endpoint host: ${report.rpcEndpointHost}`);
     console.log(`chainId: ${report.chainId}`);
     console.log(`elysiumBlockNumber: ${report.elysiumBlockNumber}`);
     console.log(`arbOsVersion(raw): ${JSON.stringify(report.arbOsVersion)}`);

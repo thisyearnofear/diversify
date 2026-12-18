@@ -223,11 +223,31 @@ declare at most 32 distinct reads, at most 8 heavy reads, and at most 256
 EL1Read access-list slots. Book metadata plus seven 20-level pages exactly
 consumes the eight-heavy-read budget; that is the gate's scan bound.
 
+The pre-release transaction guide says exact 32-byte inputs are declared as one
+storage key under the target precompile address, while other input lengths are
+chunked under `0xE16`. The referenced TypeScript SDK was not publicly installable
+on 2026-12-18, so the repository carries a small offline encoder inferred from
+that guide. The chunked layout is unit-tested, and the rehearsal CLI compares it
+with `eth_createAccessList` whenever simulation succeeds, but it must still be
+treated as unvalidated until a live precompile transaction confirms it. The
+maximum seven-page gate declaration uses 11 distinct reads, 32 slots, and about
+72,800 intrinsic gas: three fixed price/BBO reads, one book-metadata read, and
+seven 96-byte book-page reads (four chunks each).
+
 Perpetual number scaling matters: price raw units scale as
 `10^(6 - szDecimals)` and size raw units as `10^szDecimals`, so
 `rawSize * rawPrice` is already quote-token 1e6 notional. The contract uses
 mid-marked notional for mandate caps and reports average execution slippage
 separately.
+
+Perp indexes are environment-specific. On 2026-12-18 HyperCore testnet `meta`
+reported SOL `0`, BTC `3`, ETH `4`, and HYPE `135`; mainnet reported BTC `0`
+and HYPE `159`. Never hard-code a mainnet index into a testnet rehearsal. The
+rehearsal CLI defaults to HYPE `135` on Elysium testnet `99801` and HYPE `159`
+on Elysium mainnet `99901`; both still need live `perpAssetInfo` validation
+after activation. Encoding of the raw 32-byte mark/oracle/BBO calldata shape was
+cross-checked against live HyperEVM mainnet reads on 2026-12-18, but that does
+not prove Elysium's extension reads or the chunked access-list format.
 
 ### Probe result, 2026-12-18
 
@@ -270,7 +290,9 @@ submission claim:
   status, HyperCore block number, read cost, mark/oracle/metadata/BBO, book
   metadata, and first-page book availability. It uses the correct unified asset
   id for BBO/book reads, treats empty responses as inactive rather than as data,
-  and supports `--json` and `--require-market`.
+  defaults to testnet SOL/BTC/ETH/HYPE indexes `0,3,4,135`, redacts custom RPC
+  paths while retaining the endpoint host, and supports `--json` and
+  `--require-market`.
 - `contracts/ElysiumLiquidityGate.sol` is a non-custodial mandate-gate spike.
   It verifies EIP-712-signed external evidence, checks EL1Read snapshot
   freshness/epoch/recovery state, reads mark/oracle/BBO, walks up to seven
@@ -290,9 +312,9 @@ submission claim:
   expired evidence, wrong evidence signer, unauthorized caller, empty evidence
   hash, and invalid mandate parameters.
 - `scripts/DeployElysiumLiquidityGate.s.sol` is the deployment script. A remote
-  dry run against testnet chain `99801` compiled and simulated successfully
-  (about 2.17m gas for the earlier spread-only version). Nothing was broadcast
-  or deployed.
+  dry run of the depth-aware version against testnet chain `99801` compiled and
+  simulated successfully (about 3.48m script gas; estimated roughly
+  0.000696 HYPE at the observed fee shape). Nothing was broadcast or deployed.
 - `packages/shared/src/services/elysium/coingecko-liquidity-evidence.ts`
   implements the signed external-evidence assembler. It verifies the network,
   discovers the exact pool, reads pool/trade/market data, converts the
@@ -301,11 +323,29 @@ submission claim:
   the evidence bundle, hashes it, and can sign the exact EIP-712 struct the
   gate verifies.
 - `scripts/elysium/assemble-coingecko-evidence.ts`
-  (`pnpm assemble-elysium-evidence`) is the rehearsal CLI. It defaults to the
+  (`pnpm assemble-elysium-evidence`) is the evidence CLI. It defaults to the
   keyless GeckoTerminal mirror for integration testing and supports keyed
   CoinGecko `pro`/`demo` plans through server-side env vars. `--sign` requires
   `ELYSIUM_EVIDENCE_SIGNER_KEY`; use only a testnet key. The key is never placed
   in the canonical evidence or output artifact.
+- `packages/shared/src/services/elysium/el1read-access-list.ts` implements the
+  offline declared-read encoder and the gate's maximum seven-page declaration
+  set. Its focused unit suite passes **6/6**, including the exact 27+30-byte
+  chunk layout inferred for a 96-byte `l2Book` input and the documented
+  fixed-input tuple shape.
+- `scripts/elysium/rehearse-liquidity-gate.ts`
+  (`pnpm rehearse-elysium-gate`) is the end-to-end rehearsal CLI. Given
+  `PRIVATE_KEY`, `ELYSIUM_EVIDENCE_SIGNER_KEY`, and `ELYSIUM_GATE_ADDRESS` or
+  `--gate`, it creates or reuses a mandate, assembles and signs live evidence,
+  reads the snapshot epoch, simulates `evaluateMandate`, builds the maximum
+  offline access list, optionally compares RPC-discovered declarations, and
+  writes a gitignored `.perch/elysium` artifact. It never broadcasts the evaluation unless
+  `--broadcast` is present; `--create-mandate` is a separate explicit chain
+  write. It records simulation failure instead of sending bad
+  transactions, warns if the heavy-read sender has code/EIP-7702 delegation,
+  and persists partial artifacts after a mandate transaction even if a later
+  step fails. No live rehearsal has been run because the deployer candidates
+  have zero testnet gas and market-data reads remain unavailable.
 - Remote verification for the assembler on 2026-12-18: focused Vitest suite
   **12/12**, `@diversifi/shared` TypeScript build clean, root typecheck clean,
   ESLint clean for changed TypeScript files, and a live keyless assembly against

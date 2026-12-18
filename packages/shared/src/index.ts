@@ -268,6 +268,7 @@ export * from './config/emerging-markets';
 
 // Export Elysium evidence assembly (CoinGecko external liquidity evidence)
 export * from './services/elysium/coingecko-liquidity-evidence';
+export * from './services/elysium/el1read-access-list';
 
 // Export HSP (HashKey Settlement Protocol) — settlement rail metadata + REST/EIP-712 client
 export { getHspRailConfig, HSP_CONFIG, type HspRailConfig } from './services/settlement-service';
