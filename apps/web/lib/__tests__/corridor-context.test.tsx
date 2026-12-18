@@ -276,6 +276,7 @@ describe('CorridorLine', () => {
 describe('CorridorLine browsing state (§5: alive while browsing, still while acting)', () => {
   it('rotates the top line through the story then each side\u2019s watch beat', () => {
     vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-10T00:00:00Z'));
     try {
       render(<CorridorLine fromToken="NGNm" toToken="USDC" alive />);
       const line = screen.getByTestId('corridor-line');
@@ -320,6 +321,7 @@ describe('CorridorLine browsing state (§5: alive while browsing, still while ac
 
   it('rotates a live dated signal in place of the standing watch cadence', () => {
     vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-10T00:00:00Z'));
     try {
       render(
         <CorridorLine

@@ -3,7 +3,7 @@
  * ordered tray, max 3 on a postcard, held events render for old links.
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { stampsForPair, resolveStamps } from '../stamps';
 import { corridorBeatsFor, beatSideForKey } from '../../components/swap/CorridorContext';
 import { comingBeatForCode, homeBeats } from '../live-lines';
@@ -93,14 +93,20 @@ describe('stampsForPair', () => {
   });
 
   it('corridor beats place coming after the story and cap at 4', () => {
-    const beats = corridorBeatsFor('NGNm', 'USDm', null);
-    expect(beats.length).toBeLessThanOrEqual(4);
-    expect(beats[0].key).toBe('story');
-    const coming = beats.filter((b) => b.stampId?.startsWith('coming-'));
-    expect(coming.map((b) => b.stampId)).toEqual([
-      'coming-ng-2027-presidential',
-      'coming-us-fomc-2026-12',
-    ]);
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-10T00:00:00Z'));
+    try {
+      const beats = corridorBeatsFor('NGNm', 'USDm', null);
+      expect(beats.length).toBeLessThanOrEqual(4);
+      expect(beats[0].key).toBe('story');
+      const coming = beats.filter((b) => b.stampId?.startsWith('coming-'));
+      expect(coming.map((b) => b.stampId)).toEqual([
+        'coming-ng-2027-presidential',
+        'coming-us-fomc-2026-12',
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('home beats carry the coming beat between watch and risk event', () => {
