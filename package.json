@@ -35,6 +35,7 @@
     "check-swap-routes": "npx tsx scripts/check-swap-routes.ts",
     "check-stellar-routes": "npx tsx scripts/check-stellar-routes.ts",
     "probe-elysium": "node scripts/elysium/probe-el1read.mjs",
+    "assemble-elysium-evidence": "npx tsx scripts/elysium/assemble-coingecko-evidence.ts",
     "funnel-outcomes": "node scripts/funnel-outcomes.mjs",
     "x402-mainnet-smoke": "npx tsx scripts/x402-mainnet-smoke.ts",
     "nanopay-buyer": "npx tsx scripts/nanopay-buyer.ts",

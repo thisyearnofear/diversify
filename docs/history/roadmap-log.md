@@ -54,6 +54,20 @@ core roadmap.
   Palantis raise the technical bar. The differentiator is narrowed to
   user-authored non-custodial protection: explicit bounds, signed evidence,
   legible refusal behavior, and decision hashes rather than venue breadth.
+- Added the CoinGecko/GeckoTerminal signed-evidence assembler and rehearsal
+  CLI. It verifies the `hyperliquid` network, discovers the canonical
+  HYPE/USDC pool, reads pool/trade/market evidence, uses sustained hourly
+  volume rather than a manipulable one-hour spike, converts the conservative
+  USD cap into quote-token micro-units, tightens for one-sided flow, fails
+  closed on thin activity/anomalies/divergence/missing quote price, and signs
+  the exact EIP-712 struct the gate verifies. A live keyless HYPE/USDC
+  rehearsal succeeded; one run observed approximately `$1.075m` of sustained
+  hourly volume and 3,879 bps of one-sided recent flow, tightening an
+  approximately `$21.5k` base cap to approximately `$17.3k`.
+  Focused assembler tests passed **12/12**; shared build, root typecheck, and
+  changed-file ESLint were clean remotely. HYPE's CoinGecko reserve fields are
+  null/zero because the venue is an order book, so executable depth remains an
+  EL1Read responsibility rather than a claimed CoinGecko measurement.
 
 ### Documentation consolidation: close the event layer (2026-11-27)
 

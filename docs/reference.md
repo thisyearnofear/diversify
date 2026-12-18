@@ -232,11 +232,11 @@ Operational rules:
    `~/.foundry/bin/forge` for local formatting or a lightweight check, and use
    `/root/.foundry/bin/forge` inside the Debian Daytona sandbox for compilation
    and tests.
-5. A full hoisted `pnpm install` is about **2.2GB** in `node_modules`; do not
+6. A full hoisted `pnpm install` is about **2.2GB** in `node_modules`; do not
    recreate it locally merely to satisfy a hook when the same check can run in
    the sandbox. If the user does choose a local hook run, clean or explicitly
    report that artifact at the checkpoint.
-6. The active GitHub CLI account may be `udirobert`, which cannot push here.
+7. The active GitHub CLI account may be `udirobert`, which cannot push here.
    Use the existing `thisyearnofear` credential per command without changing
    git config or copying a token into a sandbox:
 
@@ -246,7 +246,7 @@ Operational rules:
      push origin main
    ```
 
-7. The Elysium hackathon's event-specific application of this policy is in
+8. The Elysium hackathon's event-specific application of this policy is in
    [`archive/tracks/elysium-precompiles-hackathon-2027-01.md`](./archive/tracks/elysium-precompiles-hackathon-2027-01.md).
 
 ---
@@ -280,6 +280,7 @@ commit — see [§7 security hardening](#75-security-hardening).
 | `COINGECKO_API_KEY` | server | — | CoinGecko API key for rate-limited market/onchain evidence reads. Server-only; the Elysium hackathon evidence assembler must use this key, the hackathon Analyst key, or official MCP — never a committed key. |
 | `ELYSIUM_TESTNET_RPC_URL` | server/script | `https://testnet-rpc.elysium.kinetiq.xyz` | Optional override for Elysium testnet scripts/probes (`scripts/elysium/probe-el1read.mjs`, chain 99801). Public default; use Alchemy/dRPC if rate limits or availability require it. |
 | `ELYSIUM_MAINNET_RPC_URL` | server/script | `https://rpc.elysium.kinetiq.xyz` | Optional override for Elysium mainnet scripts/probes (chain 99901). Do not point write paths here without an explicit deployment decision. |
+| `ELYSIUM_EVIDENCE_SIGNER_KEY` | server/script | — | Testnet-only evidence signer for `scripts/elysium/assemble-coingecko-evidence.ts --sign`; it signs the EIP-712 liquidity evidence struct verified by `ElysiumLiquidityGate`. Never use a funded mainnet key and never commit or print the value. |
 | `GUARDIAN_CONFIDENCE_THRESHOLD` | server | `0.6` | Prevents low-confidence auto-execution. |
 | `GUARDIAN_SESSION_PRIVATE_KEY` | server | — | Dedicated ERC-4337 session-signer key; its address is what users grant Advanced Permissions to (autonomy path, §1.6). |
 | `AA_BUNDLER_URL` / `AA_BUNDLER_URL_<chainId>` | server | — | Per-autonomy-chain ERC-4337 bundler for redeeming ERC-7715 delegations. |

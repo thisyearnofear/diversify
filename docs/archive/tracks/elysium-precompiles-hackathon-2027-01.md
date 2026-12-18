@@ -174,11 +174,19 @@ small set is:
 
 | Endpoint | Decision it powers |
 |---|---|
-| `GET /onchain/networks` | Verify the correct GeckoTerminal network id for HyperEVM/Hyperliquid coverage before hard-coding it. |
-| `GET /onchain/search/pools?query=...&network=...` | Discover the canonical HYPE/USDC or asset pool rather than trusting a manually pasted pool address. |
-| `GET /onchain/networks/{network}/pools/{address}` | External liquidity, volume, transaction count, price, and pool metadata used to compute the external liquidity cap. |
-| `GET /onchain/networks/{network}/pools/{address}/trades` | Recent flow/imbalance and abnormal-activity check; include only if it materially changes the cap or refusal. |
-| `GET /simple/price` or `GET /coins/markets` | Independent price cross-check against the pool/HyperCore price; choose one and document which one shipped. |
+| `GET /onchain/networks` | Verify that `hyperliquid` is a supported GeckoTerminal network id before using it in pool calls. Implemented with pagination. |
+| `GET /onchain/search/pools?query=HYPE%20USDC&network=hyperliquid` | Select the canonical HYPE/USDC pool (`0x13ba5fea7078ab3798fbce53b4d0721c` in the current rehearsal) rather than trusting a pasted pool address. |
+| `GET /onchain/networks/hyperliquid/pools/{address}` | Read pool/quote prices, reserve when present, h1/h6/h24 volume, h1 transaction count, and unique-trader activity. The assembler uses the minimum of h1, h6/6, and h24/24 as sustained hourly volume; a missing or zero window zeroes the volume signal, and a one-hour spike cannot loosen the cap by itself. |
+| `GET /onchain/networks/hyperliquid/pools/{address}/trades` | Measure recent buy/sell volume imbalance, tighten the cap by up to 50% for one-sided flow, and refuse when any included trade is marked anomalous. |
+| `GET /coins/markets?vs_currency=usd&ids=hyperliquid` | Cross-check the pool's HYPE price against the independent CoinGecko market price; divergence over 150 bps refuses the evidence. |
+
+Important HYPE nuance verified on 2026-12-18: the HYPE/USDC Hyperliquid
+pool reports `reserve_in_usd: null` and token `total_reserve_in_usd` of zero
+because the venue is an order book rather than an AMM reserve pool. The
+external evidence therefore uses sustained traded volume/activity as a
+conservative liquidity-context cap, while the actual executable depth must
+come from EL1Read book depth inside the Elysium transaction. Do not describe
+the CoinGecko volume heuristic as order-book depth.
 
 Use the user's own CoinGecko key, the hackathon Analyst plan, or the official
 MCP path. Do not commit keys. Respect rate limits with caching, and make every
@@ -285,6 +293,27 @@ submission claim:
   dry run against testnet chain `99801` compiled and simulated successfully
   (about 2.17m gas for the earlier spread-only version). Nothing was broadcast
   or deployed.
+- `packages/shared/src/services/elysium/coingecko-liquidity-evidence.ts`
+  implements the signed external-evidence assembler. It verifies the network,
+  discovers the exact pool, reads pool/trade/market data, converts the
+  conservative USD cap into quote-token micro-units, fails closed on thin
+  activity/anomalous flow/price divergence/missing quote price, canonicalizes
+  the evidence bundle, hashes it, and can sign the exact EIP-712 struct the
+  gate verifies.
+- `scripts/elysium/assemble-coingecko-evidence.ts`
+  (`pnpm assemble-elysium-evidence`) is the rehearsal CLI. It defaults to the
+  keyless GeckoTerminal mirror for integration testing and supports keyed
+  CoinGecko `pro`/`demo` plans through server-side env vars. `--sign` requires
+  `ELYSIUM_EVIDENCE_SIGNER_KEY`; use only a testnet key. The key is never placed
+  in the canonical evidence or output artifact.
+- Remote verification for the assembler on 2026-12-18: focused Vitest suite
+  **12/12**, `@diversifi/shared` TypeScript build clean, root typecheck clean,
+  ESLint clean for changed TypeScript files, and a live keyless assembly against
+  HYPE/USDC succeeded. One live run observed approximately `$1.075m` of
+  sustained hourly volume and 3,879 bps of one-sided recent flow, tightening an
+  approximately `$21.5k` base external cap to approximately `$17.3k` in
+  quote-token units; this is a point-in-time example, not a fixed market
+  expectation.
 - Remote verification ran in the persistent Daytona sandbox named
   `diversifi-elysium`; the constrained Mac was not used for compilation. After
   the depth implementation, `/root/.foundry/bin/forge test --match-contract
@@ -349,7 +378,9 @@ During the 21 January–4 February build window, keep the implementation narrow:
 3. Harden the disclosed depth-aware `ElysiumLiquidityGate` spike against live
    decoding, fresh fail-closed tests, access-list generation, and executor
    composition; do not count the pre-window spike itself as build-window work.
-4. Implement the smallest evidence assembler for the chosen asset/pool.
+4. Harden the disclosed CoinGecko evidence assembler against the live keyed
+   plan, response caching/provenance storage, and the exact mandate lifecycle;
+   do not count the pre-window assembler itself as build-window work.
 5. Build one demo surface that shows normal vs thin/stressed liquidity without
    fabricated market state.
 6. Deploy to Elysium testnet and execute the chosen real path.
