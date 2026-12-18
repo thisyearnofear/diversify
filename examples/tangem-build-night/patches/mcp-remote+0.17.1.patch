@@ -1,0 +1,24 @@
+diff --git a/node_modules/mcp-remote/dist/chunk-RSTQQBUC.js b/node_modules/mcp-remote/dist/chunk-RSTQQBUC.js
+index bfbf160..e9da8d9 100644
+--- a/node_modules/mcp-remote/dist/chunk-RSTQQBUC.js
++++ b/node_modules/mcp-remote/dist/chunk-RSTQQBUC.js
+@@ -40879,9 +40879,16 @@ var NodeOAuthClientProvider = class {
+     return this.requestedScope() ?? (this.hasExplicitTokenEndpoint ? "" : FALLBACK_SCOPE);
+   }
+   requestedScope() {
+-    if (this.staticOAuthClientMetadata?.scope && this.staticOAuthClientMetadata.scope.trim().length > 0) {
+-      debugLog("Using scope from staticOAuthClientMetadata", { scope: this.staticOAuthClientMetadata.scope });
+-      return this.staticOAuthClientMetadata.scope;
++    if (this.staticOAuthClientMetadata && Object.prototype.hasOwnProperty.call(this.staticOAuthClientMetadata, "scope")) {
++      const staticScope = this.staticOAuthClientMetadata.scope;
++      if (typeof staticScope === "string") {
++        if (staticScope.trim().length > 0) {
++          debugLog("Using scope from staticOAuthClientMetadata", { scope: staticScope });
++          return staticScope;
++        }
++        debugLog("Using explicitly empty scope from staticOAuthClientMetadata; omitting scope");
++        return "";
++      }
+     }
+     if (this.wwwAuthenticateScope && this.wwwAuthenticateScope.trim().length > 0) {
+       debugLog("Using scope from WWW-Authenticate header", { scope: this.wwwAuthenticateScope });

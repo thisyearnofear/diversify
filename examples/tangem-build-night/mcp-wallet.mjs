@@ -420,6 +420,7 @@ function bridgeArgs(config, test) {
     '--bind-host', '127.0.0.1',
     '--transport', 'http-only',
     '--auth-timeout', '110',
+    '--static-oauth-client-metadata', JSON.stringify({ scope: '' }),
   ];
   if (config.kind === 'client-id') {
     args.push('--static-oauth-client-info', JSON.stringify({ client_id: config.clientId }));

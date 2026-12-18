@@ -204,13 +204,13 @@ function getFreePort() {
   });
 }
 
-// Headless browser shim: the bundled `open` package spawns `open` (darwin) or
-// `xdg-open` (linux) via PATH. Our shim captures the URL to a file so the test
-// can drive the authorize redirect itself — no real GUI, no external browser.
+// Headless browser shim: `open` is a PATH lookup on darwin; Linux xdg-open
+// honors BROWSER. Capture the URL to a file so the test can drive the
+// authorize redirect itself — no real GUI, no external browser.
 async function makeBrowserShim(dir) {
   const capture = join(dir, 'captured-url');
   const script = '#!/bin/sh\nfor last in "$@"; do :; done\nprintf \'%s\' "$last" > "' + capture + '"\n';
-  for (const name of ['open', 'xdg-open']) {
+  for (const name of ['open', 'xdg-open', 'browser-capture']) {
     const p = join(dir, name);
     await writeFile(p, script);
     await chmod(p, 0o755);
@@ -261,7 +261,7 @@ async function runFixture({ toolsListError = false } = {}) {
       // Exercises the provider-issued client ID path (same env var the
       // operator would set) — NOT hosted CIMD acceptance.
       configEnv: { TANGEM_MCP_CLIENT_ID: 'diversifi-test-client' },
-      childEnv: { PATH: `${dir}:${process.env.PATH ?? ''}` },
+      childEnv: { PATH: `${dir}:${process.env.PATH ?? ''}`, BROWSER: join(dir, 'browser-capture') },
     },
   });
 
@@ -294,6 +294,7 @@ test('protocol: OAuth + initialize + tools/list over loopback, sanitized catalog
   assert.match(seen.authorizeParams?.redirect_uri ?? '', /^http:\/\/localhost:\d+\/oauth\/callback$/);
   assert.equal(seen.authorizeParams?.resource, mcpUrl, 'RFC 8707 resource parameter names the MCP URL');
   assert.ok(seen.authorizeParams?.state, 'state present');
+  assert.equal(Object.hasOwn(seen.authorizeParams ?? {}, 'scope'), false, 'scope must be omitted for a server that advertises none');
   assert.equal(seen.tokenParams?.grant_type, 'authorization_code');
   assert.equal(seen.tokenParams?.resource, mcpUrl);
   assert.equal(seen.s256Ok, true, 'token exchange verified the PKCE verifier against the stored challenge');
