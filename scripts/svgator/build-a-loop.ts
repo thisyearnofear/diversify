@@ -389,5 +389,5 @@ const guardian = grp('guardian-wrap', [mark], {
 });
 
 const document = doc(W, H, DUR, [scene, endcard, guardian]);
-writeFileSync('/Users/udingethe/Dev/diversifi/.perch/svgator-lab/v3/docs/a-loop.json', JSON.stringify(document, null, 1));
+writeFileSync(`${process.cwd()}/.perch/svgator-lab/v3/docs/a-loop.json`, JSON.stringify(document, null, 1));
 console.log('written a-loop.json (rework)', { dep });

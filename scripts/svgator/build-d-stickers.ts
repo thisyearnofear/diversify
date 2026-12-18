@@ -11,7 +11,7 @@ import {
 import { GUARDIAN_PALETTE as P } from '../../apps/web/components/shared/guardian-mark';
 
 const S = 512, DUR = 3000;
-const OUT = '/Users/udingethe/Dev/diversifi/.perch/svgator-lab/v3/docs';
+const OUT = `${process.cwd()}/.perch/svgator-lab/v3/docs`;
 
 /** guardian centred, ~80% of 512 → mark scale ~4.1 (100-unit centred mark) */
 function stickerGuardian(extraChildren: any[] = [], opts: { scale?: number } = {}) {

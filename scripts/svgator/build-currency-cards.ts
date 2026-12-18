@@ -14,7 +14,7 @@ import { patinaFor } from '../../apps/web/lib/foundry';
 
 const W = 1200, H = 630, DUR = 4500;
 const CODES = ['NGN', 'GHS', 'KES', 'ZAR', 'BRL', 'COP', 'PHP', 'EGP', 'ARS', 'TRY'];
-const OUT = '/Users/udingethe/Dev/diversifi/.perch/svgator-lab/v3/docs';
+const OUT = `${process.cwd()}/.perch/svgator-lab/v3/docs`;
 
 const field = '#0f172a', TXT = '#e2e8f0', DIM = '#64748b', PATINA = '#4f8a78';
 

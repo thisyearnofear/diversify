@@ -124,5 +124,5 @@ const tagline = textEl('tagline', "Tokens don't pick colors. They are a metal.",
   { animators: { compositing: { opacity: chan([kf(5600, 0, EZ.out()), kf(6300, 1)]) } } });
 
 const document = doc(W, H, DUR, [title, machined, noble, living, ghost, ...labels, tagline]);
-writeFileSync('/Users/udingethe/Dev/diversifi/.perch/svgator-lab/v3/docs/c-foundry-1x1.json', JSON.stringify(document, null, 1));
+writeFileSync(`${process.cwd()}/.perch/svgator-lab/v3/docs/c-foundry-1x1.json`, JSON.stringify(document, null, 1));
 console.log('written c-foundry-1x1.json');
