@@ -26,9 +26,18 @@ Facts visible at preparation time:
   demonstration of precompile use, and the main-track checklist.
 - Main-track prizes are substantially larger than the visible sponsor bounty,
   so the project shape must optimize for the main track first.
-- Only the **CoinGecko bounty** was visible when this note was written. TAIKAI
-  says the complete sponsor lineup will be posted by build start, so this plan
-  must be re-checked before implementation freezes.
+- Main-track judging weights are **Delivery 40%**, **Design rationale 25%**,
+  **Usefulness 25%**, and **Intuitiveness 10%**.
+- The main-track checklist requires a working demo, steps for one complete
+  action, a video no longer than three minutes, the network and deployment
+  link, an example transaction, and evidence that a precompile changes app
+  behavior. Public links must work signed out.
+- Teams are 1–5 people. The submission must separate pre-existing work from
+  build-window work.
+- Only the **CoinGecko bounty** was visible when this note was first written.
+  QuickNode, Novora, and Codex were announced as additional sponsors on
+  2026-12-17, but their bounty briefs still need verification when TAIKAI
+  publishes them. Re-check before implementation freezes.
 
 The visible CoinGecko bounty asks for a DeFi protocol where CoinGecko data
 makes a product decision — for example sizing a rebalance using pool liquidity,
@@ -54,6 +63,32 @@ same as the core product: the user sets bounded rules, the Guardian operates
 inside them, and every decision is explainable and verifiable. Elysium makes
 one missing part contract-enforceable: the liquidity and price conditions under
 which a bounded action is allowed to exist at all.
+
+## Winner bar and visible competition
+
+The official guide's own CoinGecko example is a vault that caps a rebalance
+from CoinGecko liquidity and then adjusts size using HyperCore order-book depth
+through Elysium. That means the basic two-source liquidity clamp is likely to
+be crowded, not novel.
+
+Two visible December projects make the bar concrete:
+
+- **Gimbal** already pitches a hedged HYPE/USDC PropAMM priced from HyperCore,
+  with spread from expected slippage/flow imbalance, CoinGecko aggregate
+  liquidity caps tightened by HyperCore depth, and hedging through
+  `ElysiumCoreWriter`. Do not imitate the AMM shape.
+- **Palantis** pitches a broad prediction-market/range-vault/liquidation-shield
+  suite, claims production HyperEVM precompile verification, strict
+  empty-return guards, dynamic metadata decoding, and an adapter ready for
+  native Elysium EL1Read. Breadth is its risk; depth and credibility are ours.
+
+DiversiFi's differentiation must therefore be **user-authored protection
+rather than venue infrastructure**: a non-custodial mandate with explicit
+bounds, signed external evidence, exact refusal behavior, decision hashes, and
+an audit trail a saver can understand. One leg done rigorously is stronger
+than many half-verified features. The demo must make every integration
+individually legible: CoinGecko input, EL1Read input, mandate rule, clamped
+output, transaction proof, and user-visible explanation.
 
 ## The narrow demo
 
@@ -161,30 +196,61 @@ observed in the December documentation/search snapshots are:
 | `0x80A` | Perp asset metadata (`perpAssetInfo`) for symbol/decimals validation. |
 | `0x806` / `0x807` | Perp mark/oracle price. |
 | `0x80E` | Best bid/offer for a unified asset id. |
-| `0x8F1` / book pages | Order-book metadata/depth where full depth is needed. Prefer a computed depth/slippage extension only after its exact interface is verified. |
+| `0x8F1` | `l2BookInfo(asset)` order-book metadata. Input is raw `abi.encode(unifiedAssetId)`; output decodes as `(uint8,uint8,uint64 bids,uint64 asks)`. |
+| `0x8F0` | `l2Book(asset, side, page)` order-book pages. Input is raw `abi.encode(unifiedAssetId, side, page)`; side `0` is bids and side `1` is asks in the official example. Each page has up to 20 levels and decodes as `(uint64 px,uint64 sz,uint64 n)[]`. |
+
+Encoding rules confirmed from the official examples: data precompiles
+`0x800`–`0x814` and `0x8F0`–`0x8FF` take raw `abi.encode(args...)` with no
+four-byte selector; dispatcher `0x8EF` and health contract `0xE15` use normal
+ABI calls with selectors. Calls are zero-value `staticcall`s. `markPx` and
+`oraclePx` take the perp index, while `bbo` and the book reads use the unified
+asset id (`perp < 10000 ? perp : 100000 + perp`).
 
 Signed transactions that depend on data reads must declare each exact read in
 an EIP-2930 access list, including nested calls, except the documented health
 and block-number exceptions. Read-only `eth_call` needs no declaration. Never
 use a successful preview as protection for a later transaction; the check must
-run in the same transaction as the protected state change.
+run in the same transaction as the protected state change. A transaction can
+declare at most 32 distinct reads, at most 8 heavy reads, and at most 256
+EL1Read access-list slots. Book metadata plus seven 20-level pages exactly
+consumes the eight-heavy-read budget; that is the gate's scan bound.
+
+Perpetual number scaling matters: price raw units scale as
+`10^(6 - szDecimals)` and size raw units as `10^szDecimals`, so
+`rawSize * rawPrice` is already quote-token 1e6 notional. The contract uses
+mid-marked notional for mandate caps and reports average execution slippage
+separately.
 
 ### Probe result, 2026-12-18
 
 A read-only probe against `https://testnet-rpc.elysium.kinetiq.xyz` found:
 
 - chain id `99801` responds;
-- `status()` at `0xE15` returns a live-looking status tuple;
-- `l1BlockNumber()` at `0x809` returns a value;
+- `status()` at `0xE15` returns a live-looking tuple (`statusCode=0`,
+  `reason=0`, nonzero core height, sub-second `coreAgeMs`, epoch `0` when
+  observed);
+- `l1BlockNumber()` at `0x809` returns a value close to the status height;
 - `readCost` for a 32-byte-input/32-byte-output `markPx` shape returned gas
-  cost `3112` and calldata gas `2112` in the probe;
-- `markPx`, `oraclePx`, `perpAssetInfo`, and `bbo` for tested testnet perp
-  indexes returned `EL1ReadUnavailable(2)`;
-- mainnet `99901` did not expose the same read surface at that time.
+  cost `3112` and calldata gas `2112`;
+- `markPx`, `oraclePx`, `perpAssetInfo`, `bbo`, `l2BookInfo`, and the first
+  book page for tested testnet perp indexes returned `EL1ReadUnavailable(2)`;
+- both testnet and mainnet reported ArbOS raw version `116` and no scheduled
+  network upgrade (`getScheduledUpgrade() = [0,0]`) when probed;
+- mainnet `99901` returned empty bytes for the control and market precompile
+  addresses. The probe now treats empty responses as inactive/failed reads;
+  an earlier version could misclassify those empty successful EVM calls as
+  market data.
 
-Interpretation: testnet is the target, but market-data availability is not yet
-assured. The first build-window task is a fresh probe matrix and a failing-safe
-contract test. Do not write the demo around assumed market availability.
+Interpretation: this is **not primarily an encoding failure**. The control
+plane is partially present on testnet, calldata shapes match the official
+examples, read-only calls need no access list, and even the documented BTC
+index `0` fails uniformly. Public launch reporting around 2026-12-15/17 said
+the precompiles were still being prepared for testnet deployment, with a
+third-party event listing suggesting activation around 20 December. Treat that
+date as unconfirmed. The working hypothesis is staged/pre-activation exposure:
+the status/read-cost surface answers, but market data is not yet served.
+Re-probe after any ArbOS upgrade or official activation notice; do not write
+the demo around assumed market availability.
 
 ## Pre-window technical spike, 2026-12-18
 
@@ -192,37 +258,44 @@ The following artifacts now exist as disclosed pre-window preparation, not as a
 submission claim:
 
 - `scripts/elysium/probe-el1read.mjs` (`pnpm probe-elysium`) is a dependency-free
-  read-only probe for chain id, EL1Read status, HyperCore block number, read
-  cost, and mark/oracle/metadata/BBO availability. It supports `--json` and
-  `--require-market`.
-- `contracts/ElysiumLiquidityGate.sol` is an initial non-custodial mandate-gate
-  spike. It verifies EIP-712-signed external evidence, checks EL1Read snapshot
-  freshness/epoch/recovery state, reads mark/oracle/BBO, and clamps or refuses a
-  notional based on the mandate and signed external cap.
-- The spike does **not** implement full book-depth or expected-slippage reads.
-  It only enforces spread and mark/oracle divergence. That limitation is
-  deliberate until the exact depth interface is verified. It is a decision and
-  commitment gate: it does not execute trades and is not yet composed with an
-  executor contract.
+  read-only probe for chain id, ArbOS version, scheduled upgrade state, EL1Read
+  status, HyperCore block number, read cost, mark/oracle/metadata/BBO, book
+  metadata, and first-page book availability. It uses the correct unified asset
+  id for BBO/book reads, treats empty responses as inactive rather than as data,
+  and supports `--json` and `--require-market`.
+- `contracts/ElysiumLiquidityGate.sol` is a non-custodial mandate-gate spike.
+  It verifies EIP-712-signed external evidence, checks EL1Read snapshot
+  freshness/epoch/recovery state, reads mark/oracle/BBO, walks up to seven
+  20-level HyperCore book pages, and clamps or refuses a mid-marked notional
+  using mandate cap, signed external cap, spread, mark/oracle divergence,
+  insufficient depth, and average execution-slippage bounds.
+- The gate explicitly supports buy and sell mandates: buys consume asks and
+  sells consume bids. It reports depth-limited notional, expected slippage,
+  pages/levels read, and book levels available in the committed decision. It is
+  still a decision and commitment gate: it does not execute trades and is not
+  yet composed with an executor contract.
 - `contracts/test/ElysiumLiquidityGate.t.sol` covers approval, external-cap and
-  mandate-cap clamping, thin-evidence refusal, wide spread, price deviation,
-  builder-perp asset-id conversion, stale snapshot, epoch mismatch, inactive or
-  expired mandates, expired evidence, wrong evidence signer, unauthorized
-  caller, and empty evidence hash.
+  mandate-cap clamping, shallow-depth clamping, insufficient-depth refusal,
+  slippage-tail clamping, sell-side book selection, the seven-page scan bound,
+  thin-evidence refusal, wide spread, price deviation, builder-perp asset-id
+  conversion, stale snapshot, epoch mismatch, inactive or expired mandates,
+  expired evidence, wrong evidence signer, unauthorized caller, empty evidence
+  hash, and invalid mandate parameters.
 - `scripts/DeployElysiumLiquidityGate.s.sol` is the deployment script. A remote
   dry run against testnet chain `99801` compiled and simulated successfully
-  (about 2.17m gas). Nothing was broadcast or deployed.
+  (about 2.17m gas for the earlier spread-only version). Nothing was broadcast
+  or deployed.
 - Remote verification ran in the persistent Daytona sandbox named
-  `diversifi-elysium`; the constrained Mac was not used for compilation. Command
-  shape: `cd /work/diversifi && forge test --match-contract
-  ElysiumLiquidityGateTest`. Result: **15 passed, 0 failed** on 2026-12-18;
-  the full contract suite also passed **66/66**, and `forge fmt --check` passed
-  for the new files.
+  `diversifi-elysium`; the constrained Mac was not used for compilation. After
+  the depth implementation, `/root/.foundry/bin/forge test --match-contract
+  ElysiumLiquidityGateTest` passed **20/20**, the full contract suite passed
+  **71/71**, and `forge fmt --check` passed on 2026-12-18.
 
 This spike must be disclosed as pre-existing work if it is reused in the
-submission. Build-window work still has to re-prove the chain surface, implement
-the missing depth/slippage enforcement or narrow the pitch honestly, connect the
-CoinGecko evidence assembler, deploy to testnet, and produce the demo evidence.
+submission. Build-window work still has to re-prove the chain surface, verify
+live decoding and access-list behavior, connect the CoinGecko evidence
+assembler, deploy to testnet, compose or honestly omit execution, and produce
+the demo evidence.
 
 ## Remote-first engineering constraint
 
@@ -273,8 +346,8 @@ During the 21 January–4 February build window, keep the implementation narrow:
 1. Re-verify the current hackathon rules, sponsor list, EL1Read interface,
    market availability, and writer status.
 2. Run the probe matrix and record exact outputs.
-3. Harden and extend the disclosed `ElysiumLiquidityGate` spike with the
-   verified depth/slippage surface, fresh fail-closed tests, and executor
+3. Harden the disclosed depth-aware `ElysiumLiquidityGate` spike against live
+   decoding, fresh fail-closed tests, access-list generation, and executor
    composition; do not count the pre-window spike itself as build-window work.
 4. Implement the smallest evidence assembler for the chosen asset/pool.
 5. Build one demo surface that shows normal vs thin/stressed liquidity without

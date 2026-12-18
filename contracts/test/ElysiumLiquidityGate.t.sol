@@ -65,11 +65,90 @@ contract MockDataRead {
     }
 }
 
+contract MockL2BookInfo {
+    error WrongInput(uint256 actual, uint256 expected);
+
+    uint64 public bids;
+    uint64 public asks;
+    uint256 public expectedInput;
+
+    constructor(uint64 bids_, uint64 asks_, uint256 expectedInput_) {
+        bids = bids_;
+        asks = asks_;
+        expectedInput = expectedInput_;
+    }
+
+    fallback(bytes calldata input) external returns (bytes memory) {
+        uint256 actual = input.length == 32 ? abi.decode(input, (uint256)) : type(uint256).max;
+        if (actual != expectedInput) revert WrongInput(actual, expectedInput);
+        return abi.encode(uint8(0), uint8(0), bids, asks);
+    }
+}
+
+contract MockL2Book {
+    error WrongBookInput(uint256 asset, uint8 side, uint64 page);
+
+    struct BookLevel {
+        uint64 px;
+        uint64 sz;
+        uint64 n;
+    }
+
+    uint256 public expectedAsset;
+    uint8 public expectedSide;
+    uint64 public totalLevels;
+    uint64 public firstPrice;
+    uint64 public priceStep;
+    uint64 public levelSize;
+
+    constructor(
+        uint256 expectedAsset_,
+        uint8 expectedSide_,
+        uint64 totalLevels_,
+        uint64 firstPrice_,
+        uint64 priceStep_,
+        uint64 levelSize_
+    ) {
+        expectedAsset = expectedAsset_;
+        expectedSide = expectedSide_;
+        totalLevels = totalLevels_;
+        firstPrice = firstPrice_;
+        priceStep = priceStep_;
+        levelSize = levelSize_;
+    }
+
+    fallback(bytes calldata input) external returns (bytes memory) {
+        (uint32 asset, uint8 side, uint64 page) = abi.decode(input, (uint32, uint8, uint64));
+        if (asset != expectedAsset || side != expectedSide) revert WrongBookInput(asset, side, page);
+
+        uint256 start = uint256(page) * 20;
+        if (start >= totalLevels) return abi.encode(new BookLevel[](0));
+        uint256 count = uint256(totalLevels) - start;
+        if (count > 20) count = 20;
+
+        BookLevel[] memory levels = new BookLevel[](count);
+        for (uint256 i = 0; i < count; ++i) {
+            uint256 levelIndex = start + i;
+            uint256 distance = levelIndex * uint256(priceStep);
+            uint64 price;
+            if (side == 0) {
+                price = distance >= firstPrice ? 1 : uint64(uint256(firstPrice) - distance);
+            } else {
+                price = uint64(uint256(firstPrice) + distance);
+            }
+            levels[i] = BookLevel({px: price, sz: levelSize, n: 1});
+        }
+        return abi.encode(levels);
+    }
+}
+
 contract ElysiumLiquidityGateTest is Test {
     address internal constant HEALTH = address(0xE15);
     address internal constant MARK = address(0x806);
     address internal constant ORACLE = address(0x807);
     address internal constant BBO = address(0x80E);
+    address internal constant BOOK = address(0x8F0);
+    address internal constant BOOK_INFO = address(0x8F1);
 
     ElysiumLiquidityGate public gate;
 
@@ -92,9 +171,14 @@ contract ElysiumLiquidityGateTest is Test {
         evidenceExpiresAt = uint64(block.timestamp + 15 minutes);
         installHealthySnapshot();
         installMarketReads(1_000_000, 1_000_000, 999_000, 1_001_000, asset);
+        installBook(asset, 20, 20, 1, 20, 1_001_000, 0, 1_000);
         gate = new ElysiumLiquidityGate();
         expiresAt = uint64(block.timestamp + 1 hours);
         deadline = uint64(block.timestamp + 30 minutes);
+    }
+
+    function unifiedAsset(uint32 perp) internal pure returns (uint256) {
+        return perp < 10_000 ? perp : 100_000 + perp;
     }
 
     function installHealthySnapshot() internal {
@@ -121,7 +205,7 @@ contract ElysiumLiquidityGateTest is Test {
     function installMarketReads(uint64 mark, uint64 oracle, uint64 bid, uint64 ask, uint32 perp) internal {
         installData(MARK, mark, 0, false, perp);
         installData(ORACLE, oracle, 0, false, perp);
-        installData(BBO, bid, ask, true, perp < 10_000 ? perp : 100_000 + perp);
+        installData(BBO, bid, ask, true, unifiedAsset(perp));
     }
 
     function installData(address target, uint256 first, uint256 second, bool pair, uint256 expectedInput) internal {
@@ -130,9 +214,28 @@ contract ElysiumLiquidityGateTest is Test {
         vm.copyStorage(address(mock), target);
     }
 
+    function installBook(
+        uint32 perp,
+        uint64 bidCount,
+        uint64 askCount,
+        uint8 expectedSide,
+        uint64 totalLevels,
+        uint64 firstPrice,
+        uint64 priceStep,
+        uint64 levelSize
+    ) internal {
+        uint256 unified = unifiedAsset(perp);
+        MockL2BookInfo info = new MockL2BookInfo(bidCount, askCount, unified);
+        MockL2Book book = new MockL2Book(unified, expectedSide, totalLevels, firstPrice, priceStep, levelSize);
+        vm.etch(BOOK_INFO, address(info).code);
+        vm.copyStorage(address(info), BOOK_INFO);
+        vm.etch(BOOK, address(book).code);
+        vm.copyStorage(address(book), BOOK);
+    }
+
     function createDefaultMandate() internal returns (uint256) {
         vm.prank(owner);
-        return gate.createMandate(agent, asset, 1_000e6, 10e6, expiresAt, 50, 100);
+        return gate.createMandate(agent, asset, 0, 1_000e6, 10e6, expiresAt, 50, 100, 50);
     }
 
     function evidenceSignature(uint256 mandateId, uint256 externalCap) internal view returns (bytes memory) {
@@ -174,8 +277,13 @@ contract ElysiumLiquidityGateTest is Test {
 
         assertTrue(decision.approved);
         assertEq(decision.approvedNotional, 500e6);
+        assertEq(decision.depthCapNotional, 500e6);
         assertEq(decision.spreadBps, 20);
         assertEq(decision.priceDeviationBps, 0);
+        assertEq(decision.expectedSlippageBps, 10);
+        assertEq(decision.bookLevelsRead, 1);
+        assertEq(decision.bookPagesRead, 1);
+        assertEq(decision.bookLevelsAvailable, 20);
         assertEq(gate.decisionCount(), 1);
         assertEq(gate.lastDecisionHash(mandateId), decision.decisionHash);
     }
@@ -194,7 +302,64 @@ contract ElysiumLiquidityGateTest is Test {
 
         assertFalse(decision.approved);
         assertEq(decision.approvedNotional, 0);
+        assertEq(decision.depthCapNotional, 9e6);
         assertEq(gate.decisionCount(), 1);
+    }
+
+    function testShallowBookClampsApprovedNotional() public {
+        installBook(asset, 20, 1, 1, 1, 1_001_000, 0, 100);
+        uint256 mandateId = createDefaultMandate();
+        ElysiumLiquidityGate.Decision memory decision = evaluate(mandateId, 500e6);
+
+        assertTrue(decision.approved);
+        assertEq(decision.depthCapNotional, 100e6);
+        assertEq(decision.approvedNotional, 100e6);
+        assertEq(decision.bookLevelsRead, 1);
+        assertEq(decision.bookPagesRead, 1);
+    }
+
+    function testInsufficientDepthBelowMinimumRefuses() public {
+        installBook(asset, 20, 1, 1, 1, 1_001_000, 0, 1);
+        uint256 mandateId = createDefaultMandate();
+        ElysiumLiquidityGate.Decision memory decision = evaluate(mandateId, 500e6);
+
+        assertFalse(decision.approved);
+        assertEq(decision.approvedNotional, 0);
+        assertEq(decision.depthCapNotional, 1e6);
+    }
+
+    function testSlippageBoundClampsBeforeDeepTail() public {
+        installBook(asset, 20, 20, 1, 20, 1_001_000, 19_000, 100);
+        uint256 mandateId = createDefaultMandate();
+        ElysiumLiquidityGate.Decision memory decision = evaluate(mandateId, 500e6);
+
+        assertTrue(decision.approved);
+        assertLt(decision.approvedNotional, 500e6);
+        assertGt(decision.approvedNotional, 100e6);
+        assertLe(decision.expectedSlippageBps, 50);
+        assertEq(decision.bookLevelsRead, 2);
+    }
+
+    function testSellMandateConsumesBidSide() public {
+        installBook(asset, 20, 0, 0, 20, 999_000, 0, 1_000);
+        vm.prank(owner);
+        uint256 mandateId = gate.createMandate(agent, asset, 1, 1_000e6, 10e6, expiresAt, 50, 100, 50);
+        ElysiumLiquidityGate.Decision memory decision = evaluate(mandateId, 500e6);
+
+        assertTrue(decision.approved);
+        assertEq(decision.approvedNotional, 500e6);
+        assertEq(decision.expectedSlippageBps, 10);
+    }
+
+    function testBookScanIsBoundedAtSevenPages() public {
+        installBook(asset, 20, 200, 1, 200, 1_001_000, 0, 1);
+        uint256 mandateId = createDefaultMandate();
+        ElysiumLiquidityGate.Decision memory decision = evaluate(mandateId, 500e6);
+
+        assertTrue(decision.approved);
+        assertEq(decision.bookPagesRead, 7);
+        assertEq(decision.bookLevelsRead, 140);
+        assertEq(decision.approvedNotional, 140e6);
     }
 
     function testWideSpreadRefuses() public {
@@ -219,9 +384,10 @@ contract ElysiumLiquidityGateTest is Test {
     function testBuilderPerpUsesUnifiedAssetIdForBbo() public {
         uint32 builderPerp = 10_001;
         installMarketReads(1_000_000, 1_000_000, 999_000, 1_001_000, builderPerp);
+        installBook(builderPerp, 20, 20, 1, 20, 1_001_000, 0, 1_000);
 
         vm.prank(owner);
-        uint256 mandateId = gate.createMandate(agent, builderPerp, 1_000e6, 10e6, expiresAt, 50, 100);
+        uint256 mandateId = gate.createMandate(agent, builderPerp, 0, 1_000e6, 10e6, expiresAt, 50, 100, 50);
         ElysiumLiquidityGate.Decision memory decision = evaluate(mandateId, 500e6);
 
         assertTrue(decision.approved);
@@ -341,10 +507,18 @@ contract ElysiumLiquidityGateTest is Test {
     function testInvalidMandateParametersRevert() public {
         vm.prank(owner);
         vm.expectRevert(ElysiumLiquidityGate.InvalidMandate.selector);
-        gate.createMandate(address(0), asset, 1_000e6, 10e6, expiresAt, 50, 100);
+        gate.createMandate(address(0), asset, 0, 1_000e6, 10e6, expiresAt, 50, 100, 50);
 
         vm.prank(owner);
         vm.expectRevert(ElysiumLiquidityGate.InvalidMandate.selector);
-        gate.createMandate(agent, 99_900_000, 1_000e6, 10e6, expiresAt, 50, 100);
+        gate.createMandate(agent, 99_900_000, 0, 1_000e6, 10e6, expiresAt, 50, 100, 50);
+
+        vm.prank(owner);
+        vm.expectRevert(ElysiumLiquidityGate.InvalidMandate.selector);
+        gate.createMandate(agent, asset, 2, 1_000e6, 10e6, expiresAt, 50, 100, 50);
+
+        vm.prank(owner);
+        vm.expectRevert(ElysiumLiquidityGate.InvalidMandate.selector);
+        gate.createMandate(agent, asset, 0, 1_000e6, 10e6, expiresAt, 50, 100, 10_001);
     }
 }

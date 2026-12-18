@@ -11,9 +11,15 @@ const MARK_PX = '0x0000000000000000000000000000000000000806';
 const ORACLE_PX = '0x0000000000000000000000000000000000000807';
 const PERP_ASSET_INFO = '0x000000000000000000000000000000000000080a';
 const BBO = '0x000000000000000000000000000000000000080e';
+const L2_BOOK = '0x00000000000000000000000000000000000008f0';
+const L2_BOOK_INFO = '0x00000000000000000000000000000000000008f1';
+const ARB_SYS = '0x0000000000000000000000000000000000000064';
+const ARB_OWNER_PUBLIC = '0x000000000000000000000000000000000000006b';
 
 const STATUS_SELECTOR = '200d2ed2';
 const READ_COST_SELECTOR = 'f11ede47';
+const ARBOS_VERSION_SELECTOR = '051038f2';
+const SCHEDULED_UPGRADE_SELECTOR = '81ef944c';
 
 function usage() {
   console.log(`Usage: node scripts/elysium/probe-el1read.mjs [options]
@@ -80,6 +86,10 @@ function strip0x(hex) {
   return hex.startsWith('0x') ? hex.slice(2) : hex;
 }
 
+function byteLength(hex) {
+  return strip0x(hex || '0x').length / 2;
+}
+
 function words(hex) {
   const raw = strip0x(hex || '0x');
   const out = [];
@@ -94,6 +104,10 @@ function displayBigInt(value) {
 function decodeHexQuantity(value) {
   if (typeof value !== 'string' || !/^0x[0-9a-fA-F]+$/.test(value)) return null;
   return displayBigInt(BigInt(value));
+}
+
+function unifiedPerpAsset(perp) {
+  return perp < 10_000 ? perp : 100_000 + perp;
 }
 
 async function rpcCall(rpcUrl, method, params, timeoutMs) {
@@ -126,6 +140,26 @@ function errorMessage(result) {
   return result.error?.message || JSON.stringify(result.error);
 }
 
+function failure(error) {
+  return { ok: false, error };
+}
+
+function fixedUintRead(response, expectedBytes) {
+  if (!response.ok) return failure(errorMessage(response));
+  const bytes = byteLength(response.result);
+  if (bytes !== expectedBytes) return failure(`empty or unexpected response (${bytes} bytes, expected ${expectedBytes})`);
+  return { ok: true, raw: decodeUints(response.result)[0] ?? null };
+}
+
+function dynamicReadResult(response, minBytes, maxBytes) {
+  if (!response.ok) return failure(errorMessage(response));
+  const bytes = byteLength(response.result);
+  if (bytes < minBytes || bytes > maxBytes) {
+    return failure(`empty or unexpected response (${bytes} bytes, expected ${minBytes}..${maxBytes})`);
+  }
+  return { ok: true, bytes, rawHex: response.result };
+}
+
 function decodeStatus(hex) {
   const fields = [
     'statusCode',
@@ -147,16 +181,34 @@ function decodeUints(hex) {
 
 async function probeMarketRead(rpcUrl, timeoutMs, index) {
   const input = `0x${word(index)}`;
-  const markPx = await ethCall(rpcUrl, MARK_PX, input, timeoutMs);
-  const oraclePx = await ethCall(rpcUrl, ORACLE_PX, input, timeoutMs);
-  const perpAssetInfo = await ethCall(rpcUrl, PERP_ASSET_INFO, input, timeoutMs);
-  const bbo = await ethCall(rpcUrl, BBO, input, timeoutMs);
+  const unifiedInput = `0x${word(unifiedPerpAsset(index))}`;
+  const firstBookPageInput = `0x${word(unifiedPerpAsset(index))}${word(0)}${word(0)}`;
+
+  const markPx = fixedUintRead(await ethCall(rpcUrl, MARK_PX, input, timeoutMs), 32);
+  const oraclePx = fixedUintRead(await ethCall(rpcUrl, ORACLE_PX, input, timeoutMs), 32);
+  const perpAssetInfo = dynamicReadResult(await ethCall(rpcUrl, PERP_ASSET_INFO, input, timeoutMs), 64, 512);
+  const bboResponse = dynamicReadResult(await ethCall(rpcUrl, BBO, unifiedInput, timeoutMs), 64, 64);
+  const bbo = bboResponse.ok
+    ? { ok: true, raw: decodeUints(bboResponse.rawHex).slice(0, 2) }
+    : bboResponse;
+  const bookInfoResponse = dynamicReadResult(await ethCall(rpcUrl, L2_BOOK_INFO, unifiedInput, timeoutMs), 128, 128);
+  const l2BookInfo = bookInfoResponse.ok
+    ? { ok: true, raw: decodeUints(bookInfoResponse.rawHex) }
+    : bookInfoResponse;
+  const firstBidPageResponse = dynamicReadResult(await ethCall(rpcUrl, L2_BOOK, firstBookPageInput, timeoutMs), 64, 64 + 20 * 96);
+  const firstBidPage = firstBidPageResponse.ok
+    ? { ok: true, bytes: firstBidPageResponse.bytes, levelCount: Number(words(firstBidPageResponse.rawHex)[1] ?? 0n) }
+    : firstBidPageResponse;
+
   return {
     index,
-    markPx: markPx.ok ? { ok: true, raw: decodeUints(markPx.result)[0] ?? null } : { ok: false, error: errorMessage(markPx) },
-    oraclePx: oraclePx.ok ? { ok: true, raw: decodeUints(oraclePx.result)[0] ?? null } : { ok: false, error: errorMessage(oraclePx) },
-    perpAssetInfo: perpAssetInfo.ok ? { ok: true, rawHex: perpAssetInfo.result } : { ok: false, error: errorMessage(perpAssetInfo) },
-    bbo: bbo.ok ? { ok: true, raw: decodeUints(bbo.result) } : { ok: false, error: errorMessage(bbo) },
+    unifiedAssetId: unifiedPerpAsset(index),
+    markPx,
+    oraclePx,
+    perpAssetInfo,
+    bbo,
+    l2BookInfo,
+    firstBidPage,
   };
 }
 
@@ -166,6 +218,8 @@ async function main() {
   const blockNumber = await rpcCall(args.rpc, 'eth_blockNumber', [], args.timeoutMs);
   const status = await ethCall(args.rpc, STATUS, `0x${STATUS_SELECTOR}`, args.timeoutMs);
   const l1BlockNumber = await ethCall(args.rpc, L1_BLOCK, '0x', args.timeoutMs);
+  const arbOsVersion = await ethCall(args.rpc, ARB_SYS, `0x${ARBOS_VERSION_SELECTOR}`, args.timeoutMs);
+  const scheduledUpgrade = await ethCall(args.rpc, ARB_OWNER_PUBLIC, `0x${SCHEDULED_UPGRADE_SELECTOR}`, args.timeoutMs);
 
   const readCostInput = `0x${READ_COST_SELECTOR}${addressWord(MARK_PX)}${word(32)}${word(32)}`;
   const markReadCost = await ethCall(args.rpc, STATUS, readCostInput, args.timeoutMs);
@@ -184,23 +238,30 @@ async function main() {
     elysiumBlockNumber: blockNumber.ok
       ? decodeHexQuantity(blockNumber.result) ?? { error: 'missing or invalid eth_blockNumber result' }
       : { error: errorMessage(blockNumber) },
-    status: status.ok && status.result !== '0x'
+    status: status.ok && byteLength(status.result) === 256
       ? decodeStatus(status.result)
-      : { ok: false, error: status.ok ? 'empty response' : errorMessage(status) },
-    l1BlockNumber: l1BlockNumber.ok && l1BlockNumber.result !== '0x'
-      ? decodeUints(l1BlockNumber.result)[0]
-      : { ok: false, error: l1BlockNumber.ok ? 'empty response' : errorMessage(l1BlockNumber) },
-    markReadCost: markReadCost.ok && markReadCost.result !== '0x'
+      : { ok: false, error: status.ok ? `empty or unexpected response (${byteLength(status.result)} bytes)` : errorMessage(status) },
+    l1BlockNumber: fixedUintRead(l1BlockNumber, 32),
+    arbOsVersion: arbOsVersion.ok && byteLength(arbOsVersion.result) === 32
+      ? decodeUints(arbOsVersion.result)[0]
+      : { ok: false, error: arbOsVersion.ok ? `empty or unexpected response (${byteLength(arbOsVersion.result)} bytes)` : errorMessage(arbOsVersion) },
+    scheduledUpgrade: scheduledUpgrade.ok && byteLength(scheduledUpgrade.result) === 64
+      ? decodeUints(scheduledUpgrade.result)
+      : { ok: false, error: scheduledUpgrade.ok ? `empty or unexpected response (${byteLength(scheduledUpgrade.result)} bytes)` : errorMessage(scheduledUpgrade) },
+    markReadCost: markReadCost.ok && byteLength(markReadCost.result) === 64
       ? decodeUints(markReadCost.result)
-      : { ok: false, error: markReadCost.ok ? 'empty response' : errorMessage(markReadCost) },
+      : { ok: false, error: markReadCost.ok ? `empty or unexpected response (${byteLength(markReadCost.result)} bytes)` : errorMessage(markReadCost) },
     markets,
   };
 
   const successfulMarkReads = markets.filter((market) => market.markPx.ok).length;
+  const controlPlaneActive = byteLength(status.ok ? status.result : '0x') === 256 && Array.isArray(report.markReadCost);
   report.summary = {
+    controlPlaneActive,
     marketIndexesProbed: markets.length,
     successfulMarkReads,
     marketDataAvailable: successfulMarkReads > 0,
+    scheduledUpgrade: Array.isArray(report.scheduledUpgrade) ? report.scheduledUpgrade : null,
   };
 
   if (args.json) {
@@ -210,16 +271,19 @@ async function main() {
     console.log(`rpc: ${args.rpc}`);
     console.log(`chainId: ${report.chainId}`);
     console.log(`elysiumBlockNumber: ${report.elysiumBlockNumber}`);
+    console.log(`arbOsVersion(raw): ${JSON.stringify(report.arbOsVersion)}`);
+    console.log(`scheduledUpgrade[version,timestamp]: ${JSON.stringify(report.scheduledUpgrade)}`);
     console.log(`status: ${JSON.stringify(report.status)}`);
     console.log(`l1BlockNumber: ${JSON.stringify(report.l1BlockNumber)}`);
     console.log(`markReadCost[gas, calldata]: ${JSON.stringify(report.markReadCost)}`);
     for (const market of markets) {
-      console.log(`perp ${market.index}:`);
-      for (const key of ['markPx', 'oraclePx', 'perpAssetInfo', 'bbo']) {
+      console.log(`perp ${market.index} (unified asset ${market.unifiedAssetId}):`);
+      for (const key of ['markPx', 'oraclePx', 'perpAssetInfo', 'bbo', 'l2BookInfo', 'firstBidPage']) {
         const value = market[key];
         console.log(`  ${key}: ${value.ok ? JSON.stringify(value) : `unavailable — ${value.error}`}`);
       }
     }
+    console.log(`controlPlaneActive: ${report.summary.controlPlaneActive}`);
     console.log(`marketDataAvailable: ${report.summary.marketDataAvailable}`);
   }
 

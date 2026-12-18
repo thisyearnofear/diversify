@@ -33,6 +33,27 @@ core roadmap.
   `forge test --match-contract ElysiumLiquidityGateTest` → **15 passed, 0
   failed**, and the full contract suite `forge test` → **66 passed, 0 failed**.
   The local Mac was not used for compilation.
+- Hardened the probe after confirming the official encoding rules: BBO/book
+  calls now use the unified asset id, empty responses are inactive rather than
+  successful zero data, and the report includes ArbOS version, scheduled
+  upgrade state, `l2BookInfo`, and the first book page. Both networks reported
+  no scheduled upgrade; mainnet reads were inactive and testnet market reads
+  uniformly returned `EL1ReadUnavailable(2)`, supporting a pre-activation
+  diagnosis rather than a calldata bug.
+- Extended the disclosed pre-window gate from top-of-book spread to full-book
+  enforcement. Mandates now declare buy/sell direction and an average execution
+  slippage bound; the contract reads `l2BookInfo` plus up to seven 20-level
+  pages (the eight-heavy-read budget including metadata), walks the correct bid
+  or ask side, and commits depth-limited notional, expected slippage, pages and
+  levels read, and levels available. Remote verification after the change:
+  `ElysiumLiquidityGateTest` **20/20**, full contract suite **71/71**, and
+  `forge fmt --check` clean. Still no deployment, live market-data read, or
+  execution composition.
+- Rechecked the winner bar. The official guide's example is already close to
+  the generic CoinGecko + depth clamp, while visible projects Gimbal and
+  Palantis raise the technical bar. The differentiator is narrowed to
+  user-authored non-custodial protection: explicit bounds, signed evidence,
+  legible refusal behavior, and decision hashes rather than venue breadth.
 
 ### Documentation consolidation: close the event layer (2026-11-27)
 

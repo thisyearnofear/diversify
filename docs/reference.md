@@ -228,6 +228,10 @@ Operational rules:
    before claiming that a remote verification passed.
 4. Browser QA on a remote dev server should use an exposed preview URL rather
    than running the browser locally against a tunnel that keeps the Mac hot.
+5. On this Mac, `forge` in `PATH` is an unrelated AI CLI. Use
+   `~/.foundry/bin/forge` for local formatting or a lightweight check, and use
+   `/root/.foundry/bin/forge` inside the Debian Daytona sandbox for compilation
+   and tests.
 5. A full hoisted `pnpm install` is about **2.2GB** in `node_modules`; do not
    recreate it locally merely to satisfy a hook when the same check can run in
    the sandbox. If the user does choose a local hook run, clean or explicitly
