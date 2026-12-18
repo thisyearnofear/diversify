@@ -1,5 +1,39 @@
 # Roadmap Log — historical waves & file deltas
 
+### Elysium preparation: remote-first spike, not a submission claim (2026-12-18)
+
+Event preparation for the Elysium Precompiles Hackathon — details in the
+[track note](../archive/tracks/elysium-precompiles-hackathon-2027-01.md). Not
+core roadmap.
+
+- Added the event plan: DiversiFi as main track + CoinGecko bounty, with the
+  narrow wedge **“Guardian mandates that refuse bad liquidity.”** The boundary
+  is explicit: no custodial vault, no generic AI-trader pitch, no unverified
+  `ElysiumCoreWriter` dependency, and no claim that CoinGecko API evidence is
+  trustlessly verified on-chain.
+- Added remote-first operating rules to `reference.md` §1.7. Daytona is the
+  default persistent heavy-work sandbox; Modal is for stateless burst/render
+  jobs. The local Mac is limited to editing, git, docs, small scripts, and
+  lightweight read-only probes.
+- Added `scripts/elysium/probe-el1read.mjs` (`pnpm probe-elysium`) and Elysium
+  RPC env shapes. A remote probe of testnet chain `99801` found a live-looking
+  EL1Read status tuple and HyperCore block number, but mark/oracle/metadata/BBO
+  reads for tested perp indexes returned `EL1ReadUnavailable(2)`; market-data
+  availability is therefore unproven.
+- Added the disclosed pre-window `ElysiumLiquidityGate` spike. It verifies
+  EIP-712-signed external evidence, checks EL1Read freshness/epoch/recovery,
+  reads mark/oracle/BBO, and clamps/refuses a mandate notional. It intentionally
+  does **not** claim full book-depth or expected-slippage enforcement yet, does
+  not execute trades, and is not yet composed with an executor contract.
+- Added `scripts/DeployElysiumLiquidityGate.s.sol`. Its remote dry run against
+  testnet chain `99801` compiled and simulated successfully (about 2.17m gas);
+  nothing was broadcast or deployed.
+- Compiled and tested remotely in the persistent Daytona sandbox
+  `diversifi-elysium`: `forge fmt --check` passed for the new contract/test,
+  `forge test --match-contract ElysiumLiquidityGateTest` → **15 passed, 0
+  failed**, and the full contract suite `forge test` → **66 passed, 0 failed**.
+  The local Mac was not used for compilation.
+
 ### Documentation consolidation: close the event layer (2026-11-27)
 
 The project-facing documentation now separates the product from completed

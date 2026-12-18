@@ -12,6 +12,7 @@ trying to do, not by where the text used to live. Product/design/strategy narrat
 | I want to… | Go to |
 |---|---|
 | Set up the app locally and run it | [§1 Getting started & local dev](#1-getting-started--local-dev) |
+| Run heavyweight builds/tests/renders without loading this Mac | [§1.7 Remote-first heavy work](#17-remote-first-heavy-work) |
 | Look up an environment variable (one authoritative table) | [§2 Environment variables](#2-environment-variables) |
 | Know which chains/DEX/ledgers are live and what they do | [§3 Chains & capabilities](#3-chains--capabilities) |
 | Call or implement an API endpoint | [§4 API endpoints](#4-api-endpoints) |
@@ -144,6 +145,92 @@ account — there is no Safe to create and no Privy execution path.
 
 All variables above are in the §2 table.
 
+### 1.7 Remote-first heavy work
+
+The active development Mac is space- and CPU-constrained. Treat it as a thin
+client: editing, git inspection, documentation, small dependency-free scripts,
+and lightweight read-only RPC probes may run locally; heavyweight work belongs
+in a remote runner.
+
+Run remotely:
+
+- clean `pnpm install` / workspace builds / root typecheck / large Vitest runs;
+- `forge build`, `forge test`, coverage, fork tests, and deployment rehearsals;
+- browser-driven QA, Playwright, screenshots, and video capture;
+- rendering, transcoding, model inference, large data processing, and any job
+  that would create multi-GB caches or artifacts.
+
+**Daytona is the default persistent development sandbox.** Use a named sandbox
+so state is auditable and easy to clean up:
+
+```bash
+# Create the image once if the project does not already have it.
+daytona image create node22 --ref node:22-bookworm-slim
+
+# Create the sandbox once; adjust resources to the job. Persistent means pause/resume keeps disk.
+daytona sandbox create --image node22 --name diversifi-heavy --persistent \
+  --cpu 2 --cpu-max 8 --memory 8192 --memory-max 32768 \
+  --disk 20480 --disk-max 102400 \
+  --idle-timeout 30m --on-idle-timeout pause \
+  --lifecycle-timeout 4h --on-lifecycle-timeout pause
+
+# Find the id later, then resume/start it as needed.
+daytona sandbox list --output json
+daytona sandbox resume <sandbox-id>   # paused
+daytona sandbox start <sandbox-id>    # stopped
+
+# Either clone the public repo inside the sandbox...
+daytona sandbox exec <sandbox-id> --shell -- \
+  'mkdir -p /work && git clone --depth 1 https://github.com/thisyearnofear/diversify.git /work/diversifi'
+
+# ...or copy the current checkout through git's tracked/unignored file list.
+# This includes uncommitted edits and untracked source files, but excludes
+# node_modules, build output, local env files, tool state, screenshots, and
+# other ignored artifacts. Never tar the whole working directory: that can
+# copy dotenv files or local credentials into the sandbox. COPYFILE_DISABLE=1
+# prevents macOS AppleDouble files (._*), which break compilers.
+git ls-files -z --cached --others --exclude-standard \
+  | python3 -c 'import sys,os; ps=sys.stdin.buffer.read().split(b"\0"); sys.stdout.buffer.write(b"\0".join(p for p in ps if p and os.path.exists(p))+b"\0")' \
+  | COPYFILE_DISABLE=1 tar --null --files-from - -cf - \
+  | daytona sandbox cp - <sandbox-id>:/tmp/diversifi.tar
+daytona sandbox exec <sandbox-id> --shell -- \
+  'mkdir -p /work/diversifi && tar -xf /tmp/diversifi.tar -C /work/diversifi && rm /tmp/diversifi.tar'
+
+# Run the heavy command remotely.
+daytona sandbox exec <sandbox-id> --shell --login -- \
+  'cd /work/diversifi && corepack enable && pnpm install --frozen-lockfile'
+daytona sandbox exec <sandbox-id> --shell --login -- \
+  'cd /work/diversifi && pnpm exec tsc --noEmit'
+
+# Pause at a checkpoint; delete only when the workstream is done.
+daytona sandbox pause <sandbox-id>
+```
+
+**Modal is for stateless burst jobs, not the primary checkout.** Use it for
+video/transcoding/rendering, parallel data work, GPU jobs, or a bounded batch
+script that can declare its inputs and outputs:
+
+```bash
+modal run scripts/modal/<job>.py
+```
+
+Do not create a Modal app for ordinary typecheck/test work that Daytona's
+persistent filesystem handles better.
+
+Operational rules:
+
+1. Never bake private keys or API keys into sandbox images, commits, docs, or
+   shell commands that will be copied into notes. Use Daytona project secrets,
+   Modal secrets, or per-command env injection.
+2. Do not leave large artifacts behind silently. Pause/delete sandboxes at a
+   checkpoint and report anything large that must remain.
+3. Record the remote command, commit/patch state, sandbox/job id, and result
+   before claiming that a remote verification passed.
+4. Browser QA on a remote dev server should use an exposed preview URL rather
+   than running the browser locally against a tunnel that keeps the Mac hot.
+5. The Elysium hackathon's event-specific application of this policy is in
+   [`archive/tracks/elysium-precompiles-hackathon-2027-01.md`](./archive/tracks/elysium-precompiles-hackathon-2027-01.md).
+
 ---
 
 ## 2. Environment variables
@@ -172,6 +259,9 @@ commit — see [§7 security hardening](#75-security-hardening).
 | `HETZNER_EDGE_SECRET` | server | — | **Planned, not wired:** nothing reads it yet (no header on the `next.config.js` rewrites, no nginx check). Reserved for the direct-host allowlist in §7.5. |
 | `FIRECRAWL_WEBHOOK_SECRET` | server | — | Authenticates incoming Firecrawl macro-signal webhooks (`/api/agent/firecrawl-webhook`). |
 | `TAVILY_API_KEY` | server | — | Cited web/news search (`tavily-search.service.ts`). Preferred over TinyFish when set; unset falls back to TinyFish, and the currency-story headlines render nothing. Never `NEXT_PUBLIC_`. |
+| `COINGECKO_API_KEY` | server | — | CoinGecko API key for rate-limited market/onchain evidence reads. Server-only; the Elysium hackathon evidence assembler must use this key, the hackathon Analyst key, or official MCP — never a committed key. |
+| `ELYSIUM_TESTNET_RPC_URL` | server/script | `https://testnet-rpc.elysium.kinetiq.xyz` | Optional override for Elysium testnet scripts/probes (`scripts/elysium/probe-el1read.mjs`, chain 99801). Public default; use Alchemy/dRPC if rate limits or availability require it. |
+| `ELYSIUM_MAINNET_RPC_URL` | server/script | `https://rpc.elysium.kinetiq.xyz` | Optional override for Elysium mainnet scripts/probes (chain 99901). Do not point write paths here without an explicit deployment decision. |
 | `GUARDIAN_CONFIDENCE_THRESHOLD` | server | `0.6` | Prevents low-confidence auto-execution. |
 | `GUARDIAN_SESSION_PRIVATE_KEY` | server | — | Dedicated ERC-4337 session-signer key; its address is what users grant Advanced Permissions to (autonomy path, §1.6). |
 | `AA_BUNDLER_URL` / `AA_BUNDLER_URL_<chainId>` | server | — | Per-autonomy-chain ERC-4337 bundler for redeeming ERC-7715 delegations. |
