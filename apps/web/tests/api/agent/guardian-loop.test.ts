@@ -292,6 +292,26 @@ describe('Phase 5: cycle-aware Guardian execution integration', () => {
       };
     });
 
+    vi.doMock('@diversifi/shared/src/services/swap/mento-sdk.service', async (importOriginal) => {
+      const actual = await importOriginal<typeof import('@diversifi/shared/src/services/swap/mento-sdk.service')>();
+      return {
+        ...actual,
+        sizeMentoInputForOutputCap: vi.fn().mockImplementation(async ({ maxAmountIn, targetAmountOut }) => ({
+          amountIn: maxAmountIn,
+          maxAmountIn,
+          targetAmountOut,
+          expectedAmountOut: targetAmountOut - 1n,
+          expectedAmountOutAtMaxInput: targetAmountOut - 1n,
+          targetOutputReachable: false,
+          sizingConstraint: 'input-authority',
+          hops: 1,
+          poolTypes: ['FPMM'],
+          poolAddresses: ['0x0000000000000000000000000000000000000001'],
+          costPercent: 1,
+        })),
+      };
+    });
+
     // Use the alias path (`@/models/PurchaseCycle`) to match how
     // `lib/guardian/cycle-execution.ts` imports the model — prevents a real
     // PurchaseCycle model from being loaded via the dynamic import chain.
