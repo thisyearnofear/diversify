@@ -25,6 +25,9 @@ build
 *.tsbuildinfo
 *.pem
 
+# Workspace package build output; turbo/pre-push rebuild this on demand
+packages/mento-utils/dist/
+
 # debug
 npm-debug.log*
 yarn-debug.log*
