@@ -228,7 +228,21 @@ Operational rules:
    before claiming that a remote verification passed.
 4. Browser QA on a remote dev server should use an exposed preview URL rather
    than running the browser locally against a tunnel that keeps the Mac hot.
-5. The Elysium hackathon's event-specific application of this policy is in
+5. A full hoisted `pnpm install` is about **2.2GB** in `node_modules`; do not
+   recreate it locally merely to satisfy a hook when the same check can run in
+   the sandbox. If the user does choose a local hook run, clean or explicitly
+   report that artifact at the checkpoint.
+6. The active GitHub CLI account may be `udirobert`, which cannot push here.
+   Use the existing `thisyearnofear` credential per command without changing
+   git config or copying a token into a sandbox:
+
+   ```bash
+   git -c credential.helper= \
+     -c credential.helper='!f() { echo username=thisyearnofear; echo "password=$(gh auth token --user thisyearnofear)"; }; f' \
+     push origin main
+   ```
+
+7. The Elysium hackathon's event-specific application of this policy is in
    [`archive/tracks/elysium-precompiles-hackathon-2027-01.md`](./archive/tracks/elysium-precompiles-hackathon-2027-01.md).
 
 ---
