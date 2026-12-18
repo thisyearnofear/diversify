@@ -318,6 +318,26 @@ contract ElysiumLiquidityGateTest is Test {
         assertEq(decision.bookPagesRead, 1);
     }
 
+    function testFractionalMinimumSizeCannotExceedMandateCap() public {
+        vm.prank(owner);
+        uint256 mandateId = gate.createMandate(agent, asset, 0, 10_500_000, 10_000_000, expiresAt, 50, 100, 50);
+        ElysiumLiquidityGate.Decision memory decision = evaluate(mandateId, 10_500_000);
+
+        assertTrue(decision.approved);
+        assertEq(decision.depthCapNotional, 10_000_000);
+        assertEq(decision.approvedNotional, 10_000_000);
+    }
+
+    function testSubMinimumSizeIncrementRefuses() public {
+        vm.prank(owner);
+        uint256 mandateId = gate.createMandate(agent, asset, 0, 999_999, 1, expiresAt, 50, 100, 50);
+        ElysiumLiquidityGate.Decision memory decision = evaluate(mandateId, 999_999);
+
+        assertFalse(decision.approved);
+        assertEq(decision.depthCapNotional, 0);
+        assertEq(decision.approvedNotional, 0);
+    }
+
     function testInsufficientDepthBelowMinimumRefuses() public {
         installBook(asset, 20, 1, 1, 1, 1_001_000, 0, 1);
         uint256 mandateId = createDefaultMandate();
@@ -338,6 +358,34 @@ contract ElysiumLiquidityGateTest is Test {
         assertGt(decision.approvedNotional, 100e6);
         assertLe(decision.expectedSlippageBps, 50);
         assertEq(decision.bookLevelsRead, 2);
+    }
+
+    function testFuzzSlippageClampNeverExceedsCapOrBound(
+        uint64 priceStepRaw,
+        uint64 levelSizeRaw,
+        uint256 externalCapRaw,
+        uint16 maxSlippageRaw
+    ) public {
+        uint64 priceStep = uint64(bound(priceStepRaw, 0, 5_000));
+        uint64 levelSize = uint64(bound(levelSizeRaw, 1, 10_000));
+        uint256 externalCap = bound(externalCapRaw, 1e6, 1_000e6);
+        uint16 maxSlippage = uint16(bound(maxSlippageRaw, 1, 500));
+        installBook(asset, 20, 200, 1, 200, 1_001_000, priceStep, levelSize);
+
+        vm.prank(owner);
+        uint256 mandateId = gate.createMandate(agent, asset, 0, 1_000e6, 1, expiresAt, 50, 100, maxSlippage);
+        ElysiumLiquidityGate.Decision memory decision = evaluate(mandateId, externalCap);
+
+        assertLe(decision.bookPagesRead, 7);
+        if (decision.depthCapNotional != 0) assertLe(decision.expectedSlippageBps, maxSlippage);
+        if (decision.approved) {
+            assertGt(decision.approvedNotional, 0);
+            assertLe(decision.approvedNotional, externalCap);
+            assertLe(decision.approvedNotional, decision.depthCapNotional);
+            assertLe(decision.expectedSlippageBps, maxSlippage);
+        } else {
+            assertEq(decision.approvedNotional, 0);
+        }
     }
 
     function testSellMandateConsumesBidSide() public {

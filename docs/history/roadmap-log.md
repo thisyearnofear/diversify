@@ -45,8 +45,12 @@ core roadmap.
   slippage bound; the contract reads `l2BookInfo` plus up to seven 20-level
   pages (the eight-heavy-read budget including metadata), walks the correct bid
   or ask side, and commits depth-limited notional, expected slippage, pages and
-  levels read, and levels available. Remote verification after the change:
-  `ElysiumLiquidityGateTest` **20/20**, full contract suite **71/71**, and
+  levels read, and levels available. Independent review then corrected the
+  raw-size rounding boundary: the gate floors the candidate size, refuses when
+  even one minimum size increment exceeds the cap, and reports only mid-marked
+  notional that can exist without rounding authority upward. Remote
+  verification after the fix: `ElysiumLiquidityGateTest` **23/23** including a
+  256-run slippage/cap fuzz invariant, full contract suite **74/74**, and
   `forge fmt --check` clean. Still no deployment, live market-data read, or
   execution composition.
 - Rechecked the winner bar. The official guide's example is already close to

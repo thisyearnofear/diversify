@@ -316,9 +316,13 @@ submission claim:
   expectation.
 - Remote verification ran in the persistent Daytona sandbox named
   `diversifi-elysium`; the constrained Mac was not used for compilation. After
-  the depth implementation, `/root/.foundry/bin/forge test --match-contract
-  ElysiumLiquidityGateTest` passed **20/20**, the full contract suite passed
-  **71/71**, and `forge fmt --check` passed on 2026-12-18.
+  the depth implementation and rounding review, `/root/.foundry/bin/forge test
+  --match-contract ElysiumLiquidityGateTest` passed **23/23**, the full
+  contract suite passed **74/74**, and `forge fmt --check` passed on
+  2026-12-18. The review corrected raw-size rounding so a fractional minimum
+  size increment can never approve more notional than the mandate/evidence cap,
+  added a sub-increment refusal case, and fuzzed the slippage/cap invariant for
+  256 runs.
 
 This spike must be disclosed as pre-existing work if it is reused in the
 submission. Build-window work still has to re-prove the chain surface, verify

@@ -116,7 +116,6 @@ contract ElysiumLiquidityGate is EIP712 {
         uint64 levelsRead;
         uint64 pagesRead;
         uint64 levelsAvailable;
-        bool sufficientForCandidate;
     }
 
     uint256 public mandateCount;
@@ -430,7 +429,9 @@ contract ElysiumLiquidityGate is EIP712 {
     {
         uint32 unifiedAsset = _unifiedPerpAsset(mandate.asset);
         uint8 bookSide = mandate.side == SIDE_BUY ? BOOK_SIDE_ASKS : BOOK_SIDE_BIDS;
-        uint256 requiredSize = Math.mulDiv(candidateNotional, 1, uint256(mid), Math.Rounding.Ceil);
+        uint256 requiredSize = candidateNotional / uint256(mid);
+
+        if (requiredSize == 0) return evaluation;
 
         bytes memory bookInfo = _rawRead(L2_BOOK_INFO, abi.encode(unifiedAsset), 128);
         (,, uint64 bids, uint64 asks) = abi.decode(bookInfo, (uint8, uint8, uint64, uint64));
@@ -485,8 +486,7 @@ contract ElysiumLiquidityGate is EIP712 {
             }
         }
 
-        evaluation.sufficientForCandidate = remainingSize == 0;
-        evaluation.depthCapNotional = evaluation.sufficientForCandidate ? candidateNotional : filledSize * uint256(mid);
+        evaluation.depthCapNotional = filledSize * uint256(mid);
         evaluation.expectedSlippageBps =
             filledSize == 0 ? 0 : _averageSlippageBps(mandate.side, filledCost, filledSize, mid);
     }
