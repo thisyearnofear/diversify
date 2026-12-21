@@ -490,6 +490,15 @@ export function WelcomeScreen({ onSkip, onComplete, onPhaseEntered }: WelcomeScr
                 />
               )}
             </AnimatePresence>
+            {phase === 'detect' && (
+              <a
+                className="inline-flex min-h-tap items-center text-xs text-white underline underline-offset-4"
+                href="https://persidian.com/products#diversifi"
+                rel="noreferrer"
+              >
+                Explore Persidian products
+              </a>
+            )}
             </div>
             </div>
         </div>

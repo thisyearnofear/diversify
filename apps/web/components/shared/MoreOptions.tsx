@@ -16,6 +16,7 @@
 
 import React from "react";
 import { RouteLink } from "@/components/shared/RouteLink";
+import { PersidianLinks } from "@/components/shared/PersidianLinks";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Region } from "@/hooks/use-user-region";
 import type { UserExperienceMode } from "@/context/app/types";
@@ -388,6 +389,8 @@ export function MoreOptions({
                   ))}
                 </div>
               </div>
+
+              <PersidianLinks current="diversifi" enquiry="Ask about currency exposure" />
 
               {/* Legal links render only once counsel has approved the pages
                   (NEXT_PUBLIC_LEGAL_APPROVED) — until then the drafts stay
