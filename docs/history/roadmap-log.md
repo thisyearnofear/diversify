@@ -3102,3 +3102,19 @@ never being trusted, blocked/error fallback to the cycle inspector, and the
 post-quote funding rule. Full suite after the slice: 386 files / 3,591 tests.
 `pnpm check-swap-routes` met all expectations; unrelated serverless-proxy
 1inch URL warnings remain pre-existing CLI noise.
+
+#### CoinGecko Analyst API access registered for the Elysium track (2026-12-21)
+
+Claimed the hackathon's complimentary CoinGecko Analyst plan through the
+organizer's Tally registration form (`tally.so/r/o9yqQO`), matched to the
+entrant's TAIKAI profile. The key arrives by email; access covers REST API and
+WebSocket through **15 February 2027** (no webhooks). The form terms bind the
+key to one hackathon project, require it to stay out of public repositories,
+and prohibit reselling data or circumventing rate limits — the assembler's
+caching posture already complies, and `.env.example` documents
+`COINGECKO_API_KEY` as local-only. Registration also re-confirmed the final
+submission deadline: **5 February 2027, 04:59 UTC**. The access-list rehearsal
+tooling commit `aa3dd158` reached `origin/main` the same day after the local
+pre-push hook completed in full (10/10 policy tests, workspace builds,
+typecheck, and the Vitest suite) using the documented temporary hook-dependency
+path rather than a permanent multi-GB install.

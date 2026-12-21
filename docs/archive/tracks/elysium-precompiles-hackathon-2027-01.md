@@ -47,6 +47,17 @@ minutes, a short writeup, a list of every endpoint used and the decision each
 endpoint powers, and explicit naming of the CoinGecko bounty. Deployment is
 optional for that bounty but not for the main track.
 
+API access registration (2026-12-21): the complimentary CoinGecko Analyst plan
+for hackathon participants was claimed through the organizer's Tally form
+(`tally.so/r/o9yqQO`) using the entrant's TAIKAI-matched identity. The key is
+emailed to the registrant; Analyst access covers REST API and WebSocket (not
+webhooks) and ends **15 February 2027**. The form's terms require the key to
+stay private and out of public repositories, keyed to one hackathon project,
+with no reselling of data or rate-limit workarounds. The same registration
+confirmed the final submission deadline as **5 February 2027, 04:59 UTC**
+(= 4 February, 11:59pm ET). Until the key arrives, the assembler's keyless
+GeckoTerminal path remains the integration default.
+
 ## Decision
 
 DiversiFi is the portfolio candidate. Enter it as:
