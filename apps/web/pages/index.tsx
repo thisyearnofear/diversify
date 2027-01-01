@@ -45,10 +45,10 @@ export default function DiversiFiPage() {
     <div className="min-h-screen bg-transparent p-2 sm:p-4 transition-colors relative">
       <Head>
         <title>DiversiFi - Shield Your Savings</title>
-        <meta name="description" content="Understand your currency risk and choose a values-driven protection philosophy — from Africapitalism to Islamic Finance" />
+        <meta name="description" content="Measure exactly what currency movement is doing to your money — then protect it in dollars, gold and yield, inside limits you set, with every decision proven on-chain." />
 
         <meta property="og:title" content="DiversiFi - Shield Your Savings" />
-        <meta property="og:description" content="Understand your currency risk and choose a values-driven protection philosophy" />
+        <meta property="og:description" content="Measure what currency movement does to your money. Protection in dollars, gold and yield — inside your limits, proven on-chain." />
         <meta property="og:image" content={ogImageUrl} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
@@ -61,7 +61,7 @@ export default function DiversiFiPage() {
 
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="DiversiFi - Protect Your Savings" />
-        <meta name="twitter:description" content="Diversify your stablecoin savings across regions to protect against currency debasement" />
+        <meta name="twitter:description" content="What is currency movement doing to your money? Measure it — protection in dollars, gold and yield, inside limits you set." />
         <meta name="twitter:image" content={ogImageUrl} />
 
         <meta name="fc:miniapp" content={JSON.stringify({ ...farcasterMeta, button: { ...farcasterMeta.button, action: { ...farcasterMeta.button.action, type: "launch_miniapp" } } })} />

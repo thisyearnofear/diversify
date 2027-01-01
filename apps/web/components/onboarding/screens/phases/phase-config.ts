@@ -88,7 +88,7 @@ export const VALUES_LENSES: Array<{
   {
     id: 'global',
     label: 'Global resilience',
-    description: 'Spread risk across regions and asset types.',
+    description: 'Spread risk across currencies, gold and yield.',
     archetypes: ['global_diversification'],
     glyph: '🌐',
     accent: '#0ea5e9',

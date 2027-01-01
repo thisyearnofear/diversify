@@ -105,7 +105,7 @@ application of it and the revenue destination.
 | Layer | What it is | Who consumes it |
 |---|---|---|
 | **FX-risk intelligence layer (the lead surface, the highest-value application, and the revenue destination)** | Quantifies per-purchase-cycle currency drag for SMEs and autonomously flattens it. The public wedge is the interactive drag report itself — no sign-up, four numbers, one honest cost. Chain-aware settlement ledger, 0G evidence anchoring, open SDK, and enterprise gateway for rails players. | SME importers/traders; external agents and rails players that license the intelligence |
-| **Guardian savings app (where the bound is proven)** | The DiversiFi Guardian — a savings protection agent for volatile economies. Exercises the full loop end-to-end and funnels retail trust into the business tier. | End users in emerging markets who want protection without complexity; developed-market savers and businesses who trade with emerging markets or want values/philosophy-aligned diversification; individual entrepreneurs who graduate to the importer archetype |
+| **Guardian savings app (where the bound is proven)** | The DiversiFi Guardian — a savings protection agent for volatile economies. Exercises the full loop end-to-end and funnels retail trust into the business tier. | End users in emerging markets who want protection without complexity; developed-market savers and businesses who trade with emerging markets or want values/philosophy-aligned diversification; individual entrepreneurs who graduate their working capital into the payment-cycle tier |
 
 Both layers rest on the same claim in [`guardian.md`](./guardian.md) — bounds
 first, evidence after. The app is not a demo of the business layer and the
