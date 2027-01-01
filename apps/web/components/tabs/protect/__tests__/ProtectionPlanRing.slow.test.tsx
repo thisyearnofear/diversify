@@ -314,7 +314,7 @@ describe('ProtectionPlanRing — projections shape', () => {
       screen.queryByRole('group', { name: 'Allocation ring' }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: /Real — plan/ }),
+      screen.queryByRole('button', { name: /Dollar — plan/ }),
     ).not.toBeInTheDocument();
     unmount();
 
@@ -329,7 +329,7 @@ describe('ProtectionPlanRing — projections shape', () => {
       />,
     );
     expect(
-      screen.getByRole('button', { name: /Real — plan/ }),
+      screen.getByRole('button', { name: /Dollar — plan/ }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /wallet holding/ }),
@@ -354,7 +354,7 @@ describe('ProtectionPlanRing — projections shape', () => {
     // The ghost draws the current plan's legs, not the preview — its
     // track is decorative, so the wedges carry labels without a role.
     expect(
-      within(outline).getByLabelText(/Shilling — current plan/),
+      within(outline).getByLabelText(/Dollar — current plan/),
     ).toBeInTheDocument();
   });
 
@@ -477,16 +477,23 @@ describe('ProtectionPlanRing — tokenized-asset lens', () => {
   });
 
   it('appends one labelled preview wedge when the plan has no tokenized asset', () => {
+    // Post-reframe every standard plan carries gold or treasury yield — both
+    // tokenized assets — so the only no-RWA ring left is a cash-only mix.
+    const cashOnlyLegs = [
+      { token: 'cUSD', region: 'US', percent: 70, why: 'core', exposure: 'USD' as const, label: 'Dollar' },
+      { token: 'EURC', region: 'EU', percent: 30, why: 'euro sleeve', exposure: 'EUR' as const, label: 'Euro' },
+    ];
     render(
       <ProtectionPlanRing
         strategyKey="africapitalism"
         portfolio={emptyPortfolio}
+        legs={cashOnlyLegs}
         selectedToken="sleeve"
         onSelectToken={() => {}}
         sleeveOpen
       />,
     );
-    expect(screen.getByRole('button', { name: /^Shilling — plan/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Dollar — plan/ })).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: /Tokenized assets — preview, not in your plan/ }),
     ).toBeInTheDocument();
@@ -832,9 +839,9 @@ describe('ProtectionPlanRing — balance preview', () => {
         onSelectToken={() => {}}
       />,
     );
-    expect(screen.getByRole('button', { name: /Shilling — preview target: 48%/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Dollar — preview target: 40%/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Euro — preview target: 12%/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Dollar — preview target: 60%/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Gold — preview target: 22%/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Dollar · yield — preview target: 18%/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /wallet holding/ })).not.toBeInTheDocument();
     expect(screen.getByText('Preview allocation')).toBeInTheDocument();
     expect(screen.queryByText(/3-year path/)).not.toBeInTheDocument();
@@ -869,16 +876,16 @@ describe('ProtectionPlanRing — balance preview', () => {
         legs={DRAFT_LEGS}
         savedLegs={SAVED_LEGS}
         balancePreview
-        selectedToken="KESm"
+        selectedToken="cUSD"
         onSelectToken={() => {}}
       />,
     );
-    expect(screen.getAllByText('Shilling').length).toBeGreaterThan(0);
-    expect(screen.getByText('48%')).toBeInTheDocument();
-    expect(screen.getByText('60% in saved plan')).toBeInTheDocument();
+    expect(screen.getAllByText('Dollar').length).toBeGreaterThan(0);
+    expect(screen.getByText('60%')).toBeInTheDocument();
+    expect(screen.getByText('45% in saved plan')).toBeInTheDocument();
     expect(screen.queryByTestId('ring-ghost')).not.toBeInTheDocument();
-    expect(screen.getAllByText('48% preview').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('60% saved').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('60% preview').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('45% saved').length).toBeGreaterThan(0);
     expect(screen.queryByText(/held/)).not.toBeInTheDocument();
   });
 
@@ -893,7 +900,7 @@ describe('ProtectionPlanRing — balance preview', () => {
       />,
     );
     const controls = screen.getByTestId('ring-controls');
-    const firstRow = screen.getByText('Shilling').closest('button')!;
+    const firstRow = screen.getByText('Dollar').closest('button')!;
     expect(controls.compareDocumentPosition(firstRow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(
       screen.getByRole('group', { name: 'Allocation ring' })
@@ -912,12 +919,12 @@ describe('ProtectionPlanRing — balance preview', () => {
       <ProtectionPlanRing
         strategyKey="africapitalism"
         portfolio={empty}
-        selectedToken="KESm"
+        selectedToken="cUSD"
         onSelectToken={() => {}}
         empty
       />,
     );
-    expect(screen.getByText('60%')).toBeInTheDocument();
+    expect(screen.getByText('45%')).toBeInTheDocument();
     expect(screen.getByText('Target only · not funded')).toBeInTheDocument();
     expect(screen.queryByText(/\d+% held/)).not.toBeInTheDocument();
     // Funding status is stated once — the hole, not per legend row.
@@ -981,15 +988,15 @@ describe('ProtectionPlanRing — balance preview', () => {
       );
     }
     render(<Wrapper />);
-    const kesm = screen.getByRole('button', { name: /Shilling — preview target: 48%/ });
-    expect(kesm).toHaveAttribute('aria-pressed', 'false');
-    fireEvent.click(kesm);
-    expect(screen.getByRole('button', { name: /Shilling — preview target: 48%/ })).toHaveAttribute(
+    const dollarWedge = screen.getByRole('button', { name: /Dollar — preview target: 60%/ });
+    expect(dollarWedge).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(dollarWedge);
+    expect(screen.getByRole('button', { name: /Dollar — preview target: 60%/ })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
-    expect(screen.getByText('48%')).toBeInTheDocument();
-    expect(screen.getByText('60% in saved plan')).toBeInTheDocument();
+    expect(screen.getByText('60%')).toBeInTheDocument();
+    expect(screen.getByText('45% in saved plan')).toBeInTheDocument();
     expect(screen.queryByTestId('ring-ghost')).not.toBeInTheDocument();
     expect(screen.queryByRole('img', { name: 'Plan saved' })).not.toBeInTheDocument();
     expect(screen.queryByText(/3-year path/)).not.toBeInTheDocument();

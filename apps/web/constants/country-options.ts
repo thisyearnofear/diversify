@@ -30,7 +30,13 @@ export const COUNTRY_OPTIONS: CountryOption[] = ISO_COUNTRY_CODES.map((iso2) => 
     flag: flagEmojiForIso2(iso2) ?? '',
     hasHistory: Boolean(entry),
   };
-}).sort((a, b) => a.countryName.localeCompare(b.countryName, 'en'));
+}).sort((a, b) => {
+  // Researched currencies first — they're the countries where the
+  // measurement moment the picker feeds can actually render; the
+  // identity directory stays complete but alphabetical beneath them.
+  if (a.hasHistory !== b.hasHistory) return a.hasHistory ? -1 : 1;
+  return a.countryName.localeCompare(b.countryName, 'en');
+});
 
 const COUNTRY_ALIASES: Record<string, string> = { uk: 'GB', usa: 'US', uae: 'AE' };
 

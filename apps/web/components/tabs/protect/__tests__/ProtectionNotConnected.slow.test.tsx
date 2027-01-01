@@ -41,6 +41,25 @@ vi.mock("@/hooks/use-user-region", () => ({
   useUserRegion: () => ({ region: mockState.detectedRegion }),
 }));
 
+// The measurement carry-forward reads the same hook onboarding uses. Tests
+// steer it through this holder: null delta means no measurement is
+// resolvable (the first-visit default in jsdom).
+const measurementState = {
+  code: null as string | null,
+  delta: 0,
+  isBenchmark: false,
+};
+
+vi.mock("@/hooks/use-currency-risk", () => ({
+  useCurrencyRisk: () => ({
+    riskData: measurementState.code
+      ? { code: measurementState.code, countryName: "Ghana", flag: "" }
+      : null,
+    getDepreciation: () => measurementState.delta,
+    isBenchmarkCurrency: measurementState.isBenchmark,
+  }),
+}));
+
 vi.mock("@/components/tabs/protect/PhilosophyCoinRail", () => ({
   PhilosophyCoinRail: ({
     onSelect,
@@ -120,6 +139,9 @@ import { ProtectionNotConnected } from "../ProtectionNotConnected";
 
 describe("ProtectionNotConnected — Shield's unconnected morph", () => {
   beforeEach(() => {
+  measurementState.code = null;
+  measurementState.delta = 0;
+  measurementState.isBenchmark = false;
     navState.pendingIntent = null;
     navState.consumeIntent.mockClear();
     navState.navigateToGuardian.mockClear();
@@ -509,7 +531,7 @@ describe("ProtectionNotConnected — Shield's unconnected morph", () => {
       fireEvent.click(screen.getByRole("radio", { name: "More reserve" }));
       expect(mockState.setRiskTolerance).not.toHaveBeenCalled();
       expect(screen.getByTestId("balance-consequence")).toHaveTextContent(
-        "Dollar reserve 25% → 40%",
+        "Dollar reserve 45% → 60%",
       );
       expect(screen.queryByTestId("philosophy-coin-rail")).not.toBeInTheDocument();
       expect(screen.queryByRole("button", { name: "Connect wallet" })).not.toBeInTheDocument();
@@ -518,7 +540,7 @@ describe("ProtectionNotConnected — Shield's unconnected morph", () => {
       fireEvent.click(screen.getByRole("button", { name: "Keep current balance" }));
       expect(mockState.setRiskTolerance).not.toHaveBeenCalled();
       expect(screen.getByTestId("balance-consequence")).toHaveTextContent(
-        "Dollar reserve · 25% — dollar-pegged, not risk-free",
+        "Dollar reserve · 45% — dollar-pegged, not risk-free",
       );
       expect(await screen.findByTestId("shield-ring")).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Connect wallet" })).toBeInTheDocument();
@@ -548,8 +570,8 @@ describe("ProtectionNotConnected — Shield's unconnected morph", () => {
     mockState.riskTolerance = "Balanced";
     try {
       render(<ProtectionNotConnected experienceMode="simple" />);
-      fireEvent.click(screen.getByRole("button", { name: /Shilling — plan: 60%/ }));
-      expect(screen.getByText("60%")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: /Dollar — plan: 45%/ }));
+      expect(screen.getByText("45%")).toBeInTheDocument();
       expect(screen.getByText("Target only · not funded")).toBeInTheDocument();
       expect(screen.queryByText(/\d+% held/)).not.toBeInTheDocument();
     } finally {
@@ -573,7 +595,7 @@ describe("ProtectionNotConnected — Shield's unconnected morph", () => {
       // A committed philosophy returns the object to the ring re-sliced.
       expect(await screen.findByTestId("shield-ring")).toBeInTheDocument();
       expect(screen.getByTestId("balance-consequence")).toHaveTextContent(
-        "Dollar reserve · 20%",
+        "Dollar reserve · 50%",
       );
       expect(mockState.setRiskTolerance).not.toHaveBeenCalled();
     } finally {
@@ -601,7 +623,7 @@ describe("ProtectionNotConnected — Shield's unconnected morph", () => {
       fireEvent.click(screen.getByRole("button", { name: "Keep current balance" }));
       expect(screen.getByTestId("external-inspector")).toBeInTheDocument();
       expect(screen.getByTestId("balance-consequence")).toHaveTextContent(
-        "Dollar reserve · 25%",
+        "Dollar reserve · 45%",
       );
       expect(mockState.setRiskTolerance).not.toHaveBeenCalled();
     } finally {
@@ -787,7 +809,7 @@ describe("ProtectionNotConnected — Shield's unconnected morph", () => {
       recent: [
         {
           action: "MACRO_SIGNAL:macro",
-          targetToken: "KESm",
+          targetToken: "cUSD",
           reasoning:
             "Central bank held the benchmark rate. Source: https://reuters.example/a",
           timestamp: Math.floor(Date.now() / 1000) - 3600,
@@ -943,6 +965,46 @@ describe("ProtectionNotConnected — values identity vs plan composition", () =>
       expect(screen.getByTestId("caribbean-banner")).toBeInTheDocument();
     } finally {
       mockState.userRegion = null;
+    }
+  });
+});
+
+describe("ProtectionNotConnected — measurement carry-forward", () => {
+  it("frames the ring with the visitor's measured reality — the answer follows the fact", () => {
+    measurementState.code = "GHS";
+    measurementState.delta = -11.4;
+    render(<ProtectionNotConnected experienceMode="simple" />);
+    expect(screen.getByTestId("shield-measurement")).toHaveTextContent(
+      "GHS bought 11% less in US dollars over the past 5 years.",
+    );
+  });
+
+  it("states appreciation honestly — protection copy never overrides the fact", () => {
+    measurementState.code = "GHS";
+    measurementState.delta = 7.2;
+    render(<ProtectionNotConnected experienceMode="simple" />);
+    expect(screen.getByTestId("shield-measurement")).toHaveTextContent(
+      "GHS bought 7% more in US dollars",
+    );
+  });
+
+  it("stays silent when no measurement resolves — never a fabricated number", () => {
+    measurementState.code = null;
+    render(<ProtectionNotConnected experienceMode="simple" />);
+    expect(screen.queryByTestId("shield-measurement")).not.toBeInTheDocument();
+  });
+
+  it("steps aside in compare mode — the moment belongs to the plan objects", () => {
+    measurementState.code = "GHS";
+    measurementState.delta = -11.4;
+    mockState.financialStrategy = "africapitalism";
+    try {
+      render(<ProtectionNotConnected experienceMode="simple" />);
+      expect(screen.getByTestId("shield-measurement")).toBeInTheDocument();
+      fireEvent.click(screen.getByTestId("plan-badge"));
+      expect(screen.queryByTestId("shield-measurement")).not.toBeInTheDocument();
+    } finally {
+      mockState.financialStrategy = null;
     }
   });
 });

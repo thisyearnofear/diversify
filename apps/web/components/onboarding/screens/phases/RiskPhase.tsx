@@ -233,6 +233,16 @@ export function RiskPhase({
         {provenance}
       </motion.p>
 
+      <motion.button
+        variants={staggerChild}
+        onClick={onAdvance}
+        {...controlMotion(Boolean(reducedMotion))}
+        className="journey-action w-full px-6 bg-blue-600 hover:bg-blue-700 text-white shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/70 focus-visible:ring-offset-2"
+      >
+        Explore my options
+        <span className="journey-action-arrow" aria-hidden="true">→</span>
+      </motion.button>
+
       <motion.div variants={staggerChild} className="mb-5 text-left">
         <details className="rounded-xl">
           <summary className="group min-h-tap inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
@@ -246,16 +256,6 @@ export function RiskPhase({
           </p>
         </details>
       </motion.div>
-
-      <motion.button
-        variants={staggerChild}
-        onClick={onAdvance}
-        {...controlMotion(Boolean(reducedMotion))}
-        className="journey-action w-full px-6 bg-blue-600 hover:bg-blue-700 text-white shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/70 focus-visible:ring-offset-2"
-      >
-        Explore my options
-        <span className="journey-action-arrow" aria-hidden="true">→</span>
-      </motion.button>
     </motion.div>
   );
 }

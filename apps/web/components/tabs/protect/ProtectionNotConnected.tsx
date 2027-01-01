@@ -70,6 +70,8 @@ import { InspectorSheet } from "../../shared/InspectorSheet";
 import { ProtectionCalculator } from "../../inflation/ProtectionCalculator";
 import { FALLBACK_INFLATION_DATA } from "@/constants/inflation";
 import { exampleSavingsFor } from "@/constants/currency-risk";
+import { useCurrencyRisk } from "@/hooks/use-currency-risk";
+import { readMomentBenchmark, readMomentHorizon } from "@/constants/moment-horizon";
 import {
   localInflationRate,
   mixFromLegs,
@@ -122,6 +124,29 @@ export function ProtectionNotConnected({
   const { anchorCurrency } = useAnchorCurrency();
   const customPlan = profileConfig.customPlan;
   const { region: detectedRegion } = useUserRegion();
+  // Measurement carry-forward: the risk moment the visitor read in
+  // onboarding frames the ring as its answer — the horizon and benchmark
+  // continue the story they last looked at (constants/moment-horizon).
+  // Facts only, both directions — an appreciating currency says so.
+  const {
+    riskData: measurementData,
+    getDepreciation: measurementDepreciation,
+    isBenchmarkCurrency: measurementIsBenchmark,
+  } = useCurrencyRisk();
+  const measurementLine = React.useMemo(() => {
+    if (!measurementData || measurementIsBenchmark) return null;
+    const horizon = readMomentHorizon() ?? "5yr";
+    const benchmark = readMomentBenchmark(measurementData.code) ?? "USD";
+    const delta = measurementDepreciation(benchmark, horizon);
+    if (!Number.isFinite(delta)) return null;
+    const pct = Math.round(Math.abs(delta));
+    if (pct < 1) return null;
+    const benchmarkPhrase =
+      benchmark === "USD" ? "in US dollars" : benchmark === "EUR" ? "in euros" : "in gold";
+    const period =
+      horizon === "1yr" ? "over the past year" : `over the past ${horizon === "3yr" ? "3" : "5"} years`;
+    return `${measurementData.code} bought ${pct}% ${delta < 0 ? "less" : "more"} ${benchmarkPhrase} ${period}.`;
+  }, [measurementData, measurementIsBenchmark, measurementDepreciation]);
   // Identity travels with the morph: the moment a philosophy is chosen
   // (walletless commits work), the surface picks up its archetype tint.
   const ringKey = financialStrategy ?? profileConfig.philosophy ?? null;
@@ -414,6 +439,14 @@ export function ProtectionNotConnected({
     >
       {!inspectorOpen && !sleeveOpen && !balance.isPreviewing && (
         <div className="text-center space-y-1">
+          {!picking && !comparing && measurementLine && (
+            <p
+              data-testid="shield-measurement"
+              className="text-xs sm:text-sm font-semibold text-gray-500 dark:text-gray-400"
+            >
+              {measurementLine}
+            </p>
+          )}
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
             {picking || comparing
               ? "Your values. Your starting plan."
