@@ -10,7 +10,7 @@
  * container — never add overflow-y-auto or justify-center here.
  */
 
-import { useEffect, useId } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { motion, useReducedMotion, LayoutGroup } from 'framer-motion';
 import { Coin } from '../../../shared/FloatingCoins';
 import { useCountUp } from '../../../../hooks/use-count-up';
@@ -26,6 +26,24 @@ import { haptics } from '@/lib/haptics';
 
 type RiskBenchmark = 'USD' | 'EUR';
 type Comparison = NonNullable<ReturnType<typeof benchmarkBuyingPower>>;
+
+/**
+ * Short-viewport compression — small laptop windows and mobile landscape
+ * must still hold the phase's one action inside the first viewport (the
+ * design contract's CTA rule). Only the stage's scale and spacing yield;
+ * the measurement itself is untouched.
+ */
+function useShortViewport(threshold = 840): boolean {
+  const [short, setShort] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia(`(max-height: ${threshold}px)`);
+    const update = () => setShort(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, [threshold]);
+  return short;
+}
 
 interface RiskPhaseProps {
   riskData: { flag: string; countryName: string; code: string } | null;
@@ -52,10 +70,12 @@ function PurchasingPowerStage({
   comparison,
   benchmark,
   selectedHorizon,
+  compact = false,
 }: {
   comparison: Comparison;
   benchmark: RiskBenchmark;
   selectedHorizon: Horizon;
+  compact?: boolean;
 }) {
   const reducedMotion = useReducedMotion();
   const unit = benchmark === 'USD' ? 'US$' : '€';
@@ -73,7 +93,7 @@ function PurchasingPowerStage({
   const symbol = benchmark === 'USD' ? '$' : '€';
 
   const stageCoin = (scale: number, color: string) => (
-    <div className="relative w-28 h-28 shrink-0 flex items-center justify-center" aria-hidden="true">
+    <div className={`relative shrink-0 flex items-center justify-center ${compact ? 'w-20 h-20' : 'w-28 h-28'}`} aria-hidden="true">
       {/* Neutral gauge circle behind every coin — the reference, not a bar. */}
       <span className="absolute inset-0 rounded-full border-2 border-slate-600" />
       <motion.span
@@ -82,7 +102,7 @@ function PurchasingPowerStage({
         animate={{ scale }}
         transition={scaleTransition}
       >
-        <Coin size={96} symbol={symbol} color={color} variant="asset" />
+        <Coin size={compact ? 64 : 96} symbol={symbol} color={color} variant="asset" />
       </motion.span>
     </div>
   );
@@ -93,20 +113,20 @@ function PurchasingPowerStage({
       aria-atomic="true"
       className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 max-w-md mx-auto"
     >
-      <div className="flex flex-col items-center gap-3">
+      <div className={`flex flex-col items-center ${compact ? 'gap-1.5' : 'gap-3'}`}>
         <dt className="order-2 text-xs text-slate-300">Start of period</dt>
-        <dd className="flex flex-col items-center gap-3">
-          <span className="text-4xl sm:text-5xl font-black tabular-nums text-white">
+        <dd className={`flex flex-col items-center ${compact ? 'gap-1.5' : 'gap-3'}`}>
+          <span className={`${compact ? 'text-3xl' : 'text-4xl sm:text-5xl'} font-black tabular-nums text-white`}>
             {format(comparison.start)}
           </span>
           {stageCoin(startScale, '#94a3b8')}
         </dd>
       </div>
       <span aria-hidden="true" className="text-2xl text-slate-500">→</span>
-      <div className="flex flex-col items-center gap-3">
+      <div className={`flex flex-col items-center ${compact ? 'gap-1.5' : 'gap-3'}`}>
         <dt className="order-2 text-xs text-slate-300">{HORIZONS[selectedHorizon].label} later</dt>
-        <dd className="flex flex-col items-center gap-3">
-          <span className="text-4xl sm:text-5xl font-black tabular-nums text-blue-300">
+        <dd className={`flex flex-col items-center ${compact ? 'gap-1.5' : 'gap-3'}`}>
+          <span className={`${compact ? 'text-3xl' : 'text-4xl sm:text-5xl'} font-black tabular-nums text-blue-300`}>
             <motion.span aria-hidden="true">{displayed}</motion.span>
             <span className="sr-only">{format(comparison.end)}</span>
           </span>
@@ -130,6 +150,7 @@ export function RiskPhase({
   onEntered,
 }: RiskPhaseProps) {
   const reducedMotion = useReducedMotion();
+  const compact = useShortViewport();
   const periodGroupId = useId();
   // riskData can arrive after mount — re-report so the heading (which only
   // exists once data lands) is the element that takes focus.
@@ -167,21 +188,22 @@ export function RiskPhase({
         variants={staggerChild}
         data-phase-heading="risk"
         tabIndex={-1}
-        className="journey-title text-white mb-3 focus:outline-none"
+        className={`journey-title text-white ${compact ? 'mb-1.5' : 'mb-3'} focus:outline-none`}
       >
         {headline}
       </motion.h2>
-      <motion.p variants={staggerChild} className="text-sm text-slate-300 mb-5">
+      <motion.p variants={staggerChild} className={`text-sm text-slate-300 ${compact ? 'mb-3' : 'mb-5'}`}>
         What the same amount of {riskData.code} could buy in {benchmarkName}.
       </motion.p>
 
       {/* One surface: the before/after object and its period control. */}
-      <motion.div variants={staggerChild} className="bg-slate-900 rounded-3xl p-4 sm:p-6 mb-3">
+      <motion.div variants={staggerChild} className={`bg-slate-900 rounded-3xl ${compact ? 'p-3' : 'p-4 sm:p-6'} mb-3`}>
         {comparison ? (
           <PurchasingPowerStage
             comparison={comparison}
             benchmark={benchmark}
             selectedHorizon={selectedHorizon}
+            compact={compact}
           />
         ) : (
           <p className="py-8 text-sm font-semibold text-slate-300">
@@ -189,7 +211,7 @@ export function RiskPhase({
           </p>
         )}
 
-        <div className="mt-5 flex justify-center">
+        <div className={`${compact ? 'mt-3' : 'mt-5'} flex justify-center`}>
           <LayoutGroup id={periodGroupId}>
             <div className="flex rounded-full bg-white/10 p-1" role="group" aria-label="Comparison period">
               {(['1yr', '3yr', '5yr'] as Horizon[]).map((horizon) => {

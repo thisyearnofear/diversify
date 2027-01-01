@@ -1074,6 +1074,14 @@ body {
   font-weight: 900;
   text-wrap: balance;
 }
+/* Short viewports (small laptop windows, mobile landscape): the display
+   type yields vertical space so the phase's one action stays in the first
+   viewport — the design contract's CTA rule outranks type scale. */
+@media (max-height: 840px) {
+  .journey-title {
+    font-size: clamp(1.65rem, 3.4vh + 0.9rem, 2.5rem);
+  }
+}
 .journey-phase {
   width: 100%;
   max-width: 36rem;
