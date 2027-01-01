@@ -439,7 +439,7 @@ export function ProtectionNotConnected({
     >
       {!inspectorOpen && !sleeveOpen && !balance.isPreviewing && (
         <div className="text-center space-y-1">
-          {!picking && !comparing && measurementLine && (
+          {!comparing && measurementLine && (
             <p
               data-testid="shield-measurement"
               className="text-xs sm:text-sm font-semibold text-gray-500 dark:text-gray-400"
