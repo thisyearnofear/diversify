@@ -102,3 +102,9 @@ DiversiFi is a pnpm monorepo structured for high-integrity AI agent operations. 
 
 ## Tool Notes
 - **Figma MCP**: Before any `use_figma` call, invoke the `figma-use` skill (via `Skill` tool with name `figma-use`, or read `skill://figma/figma-use/SKILL.md` via `ReadMcpResourceTool`). Mandatory per the Figma MCP server instructions.
+
+## Remote execution (this Mac is space/CPU-constrained — heavy work goes remote)
+
+- **Daytona sandbox `diversifi-elysium` (`sbx_FobmYXsNb2uaizMYi56bW1-us-east-iad-2`, node22)** holds a working copy at `~/diversifi` with deps installed. Full vitest suite runs there in ~25s vs ~100s locally. Start it first if stopped: `daytona sandbox start <id>`.
+- Sync changed files with `daytona sandbox cp <local> <id>:/root/diversifi/<path>`; run tests with `daytona sandbox exec --execution-timeout 15m <id> --shell -- 'cd ~/diversifi && npx vitest run ... > /tmp/out.txt 2>&1; echo EXIT=$?'`. **Flags go BEFORE `--`** — everything after `--` is joined into the remote shell command. Avoid pipes to `tail -N` inside (use `tail -n N`).
+- macOS tar gotchas when building transfer tarballs: set `COPYFILE_DISABLE=1` or vitest collects `._*.test.ts` AppleDouble junk as failing suites; `--exclude='lib'` matches EVERY path component named `lib` (including `apps/web/lib`) — use anchored patterns like `./lib`.
