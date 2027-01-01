@@ -6,7 +6,7 @@
 
 import { createConfig, EVM } from '@lifi/sdk';
 import { createWalletClient, custom } from 'viem';
-import { arbitrum, celo, celoSepolia } from 'viem/chains';
+import { arbitrum, celo, celoSepolia, metis } from 'viem/chains';
 import { getWalletProvider } from '../../utils/wallet-provider';
 
 let isConfigured = false;
@@ -48,7 +48,7 @@ export function initializeLiFiConfig(): void {
 
     try {
         // Define supported chains
-        const supportedChains = [arbitrum, celo, celoSepolia];
+        const supportedChains = [arbitrum, celo, celoSepolia, metis];
 
         createConfig({
             integrator: getLiFiIntegratorId(),

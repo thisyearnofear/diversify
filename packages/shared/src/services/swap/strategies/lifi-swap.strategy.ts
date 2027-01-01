@@ -28,11 +28,13 @@ export class LiFiSwapStrategy extends BaseSwapStrategy {
     }
 
     supports(params: SwapParams): boolean {
-        // Supports same-chain swaps on Arbitrum and Celo (not Arc Testnet)
-        // LiFi aggregates DEXes on both chains (Uniswap V3, etc.)
+        // Supports same-chain swaps on Arbitrum, Celo and Metis Andromeda
+        // (not Arc Testnet). LiFi aggregates DEXes on each chain (Uniswap V3
+        // on Arbitrum/Celo, SushiSwap/Netswap liquidity on Metis).
         return (
             (ChainDetectionService.isArbitrum(params.fromChainId) ||
-                ChainDetectionService.isCelo(params.fromChainId)) &&
+                ChainDetectionService.isCelo(params.fromChainId) ||
+                ChainDetectionService.isMetis(params.fromChainId)) &&
             params.fromChainId === params.toChainId
         );
     }

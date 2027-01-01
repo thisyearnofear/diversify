@@ -54,6 +54,7 @@ const TOKEN_MAP_CHAINS: readonly number[] = [
   C.RH_MAINNET.chainId,
   C.HASHKEY_MAINNET.chainId,
   C.HASHKEY_TESTNET.chainId,
+  C.METIS_ANDROMEDA.chainId,
 ];
 
 /** Wallet-addable (was modules/wallet/core/chains SUPPORTED_CHAIN_IDS). Arc
@@ -68,6 +69,7 @@ const WALLET_ADDABLE_CHAINS: readonly number[] = [
   C.RH_MAINNET.chainId,
   C.HASHKEY_MAINNET.chainId,
   C.HASHKEY_TESTNET.chainId,
+  C.METIS_ANDROMEDA.chainId,
 ];
 
 /** Swap-executable (was ChainDetectionService.getSupportedChainIds). Arc
@@ -77,6 +79,7 @@ function swapChains(): number[] {
     C.CELO_MAINNET.chainId,
     C.CELO_SEPOLIA.chainId,
     C.ARBITRUM_ONE.chainId,
+    C.METIS_ANDROMEDA.chainId,
     ...(isDev ? [C.ARC_TESTNET.chainId] : []),
   ];
 }

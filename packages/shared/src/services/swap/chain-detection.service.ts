@@ -36,6 +36,13 @@ export class ChainDetectionService {
     }
 
     /**
+     * Check if chain is Metis Andromeda mainnet
+     */
+    static isMetis(chainId: number | null): boolean {
+        return chainId === NETWORKS.METIS_ANDROMEDA.chainId;
+    }
+
+    /**
      * Check if chain is Arc testnet (only in development)
      */
     static isArc(chainId: number | null): boolean {

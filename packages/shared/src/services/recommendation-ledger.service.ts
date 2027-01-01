@@ -194,6 +194,7 @@ const ZERO_G_MAINNET_CHAIN_ID = 16661;
 const HASHKEY_MAINNET_CHAIN_ID = 177;
 const ROBINHOOD_MAINNET_CHAIN_ID = 4663;
 const ARC_MAINNET_CHAIN_ID = 5042;
+const METIS_ANDROMEDA_CHAIN_ID = 1088;
 
 /**
  * Tokens that settle on Celo (savings / local stablecoins via Mento).
@@ -270,6 +271,13 @@ function getLedgerRegistry(): Record<number, LedgerConfig> {
             contractAddress: process.env.ARC_MAINNET_LEDGER_CONTRACT || '',
             rpcUrl: process.env.ARC_MAINNET_RPC_URL || 'https://rpc.mainnet.arc.io',
             chainId: ARC_MAINNET_CHAIN_ID,
+        },
+        // Metis Andromeda — Metis Rise builder rail. User-signed protection
+        // decisions anchor here; env-unset → no-op (empty address).
+        [METIS_ANDROMEDA_CHAIN_ID]: {
+            contractAddress: process.env.METIS_ANDROMEDA_LEDGER_CONTRACT || '',
+            rpcUrl: process.env.METIS_RPC_URL || 'https://andromeda.metis.io/?owner=1088',
+            chainId: METIS_ANDROMEDA_CHAIN_ID,
         },
     };
 }

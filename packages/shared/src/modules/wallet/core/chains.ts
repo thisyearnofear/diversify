@@ -124,6 +124,16 @@ export function getAddChainParameter(targetChainId: number): AddEthereumChainPar
     };
   }
 
+  if (targetChainId === NETWORKS.METIS_ANDROMEDA.chainId) {
+    return {
+      chainId: toHexChainId(NETWORKS.METIS_ANDROMEDA.chainId),
+      chainName: 'Metis Andromeda',
+      nativeCurrency: { name: 'METIS', symbol: 'METIS', decimals: 18 },
+      rpcUrls: [NETWORKS.METIS_ANDROMEDA.rpcUrl],
+      blockExplorerUrls: [NETWORKS.METIS_ANDROMEDA.explorerUrl],
+    };
+  }
+
   return {
     chainId: '0xa4ec',
     chainName: 'Celo',

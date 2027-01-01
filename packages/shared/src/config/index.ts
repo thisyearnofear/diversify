@@ -94,6 +94,15 @@ export const NETWORKS = {
         // HSP settlement testnet (chain 133). Faucet-funded. See docs/apac-rail.md / HSP integration.
         // NOTE: token + verifyingContract are authoritative from the HSP Coordinator `GET /chains`, not here.
     },
+    METIS_ANDROMEDA: {
+        chainId: 1088,
+        name: 'Metis Andromeda',
+        rpcUrl: process.env.NEXT_PUBLIC_METIS_RPC_URL || process.env.METIS_RPC_URL || 'https://andromeda.metis.io/?owner=1088',
+        explorerUrl: 'https://andromeda-explorer.metis.io',
+        // Metis Rise agent-builder rail. Gas token METIS; settlement tokens
+        // m.USDC / m.USDT. RecommendationLedger deployment tracked in
+        // docs/metis-rise.md.
+    },
     HYPERLIQUID: {
         chainId: 998, // Virtual chain ID for Hyperliquid perp markets (not EVM)
         name: 'Hyperliquid',
@@ -271,6 +280,13 @@ export const TOKEN_METADATA: Record<string, TokenMetadata> = {
     USDC: { name: 'USD Coin', region: REGIONS.GLOBAL, decimals: 6 },
     EURC: { name: 'Euro Coin', region: REGIONS.EUROPE, decimals: 6 },
 
+    // Metis Andromeda canonicals — bridged stablecoins (Metis official bridge)
+    // and the METIS gas token. Symbols match the on-chain contracts exactly.
+    'm.USDC': { name: 'Metis Bridged USDC', region: REGIONS.GLOBAL, decimals: 6 },
+    'm.USDT': { name: 'Metis Bridged USDT', region: REGIONS.USA, decimals: 6 },
+    METIS: { name: 'Metis', region: REGIONS.GLOBAL, decimals: 18, apy: 0 },
+    WETH: { name: 'Wrapped Ether', region: REGIONS.GLOBAL, decimals: 18, apy: 0 },
+
     // Bitso MXNB — Mexican Peso stablecoin, native ERC-20 on Arbitrum (exposed to local MXN inflation)
     MXNB: { name: 'Bitso Mexican Peso', region: REGIONS.LATAM, decimals: 6 },
 
@@ -359,6 +375,7 @@ export const NETWORK_TOKENS: Record<number, string[]> = {
         'AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'TSLA', 'AMD', 'COIN',
     ],
     [NETWORKS.HYPERLIQUID.chainId]: ['GOLD', 'SILVER', 'OIL', 'COPPER'],
+    [NETWORKS.METIS_ANDROMEDA.chainId]: ['m.USDC', 'm.USDT', 'METIS', 'WETH'],
 };
 
 // Helper: Get full asset list with metadata for a specific chain
@@ -394,6 +411,10 @@ export const EXCHANGE_RATES: Record<string, number> = {
     USDT: 1,
     USDC: 1,
     EURC: 1.08,
+    'm.USDC': 1,
+    'm.USDT': 1,
+    METIS: 1.75, // fallback only; live price via CoinGecko `metis-token`
+    WETH: 3500,
     MXNB: 0.054, // ~1 MXN; fallback only, live MXN/USD fetched when available
     PAXG: 2650,
     GOLD: 3200,
@@ -497,6 +518,16 @@ export const ARBITRUM_SEPOLIA_TOKENS = {
     USDC: '0x75faf114eafb1BDbe2F0316DF893fd58CE46AA4d',
 } as const;
 
+// Metis Andromeda (chain 1088) — addresses verified against the canonical
+// bridge contracts on-chain (symbols read via `cast call … symbol()`).
+export const METIS_ANDROMEDA_TOKENS = {
+    'm.USDC': '0xEA32A96608495e54156Ae48931A7c20f0dcc1a21',
+    'm.USDT': '0xbB06DCA3AE6887fAbF931640f67cab3e3a16F4dC',
+    // METIS native gas ERC-20 interface (canonical L2 predeploy-style address)
+    METIS: '0xDeadDeAddeAddEAddeadDEaDDEAdDeaDDeAD0000',
+    WETH: '0x420000000000000000000000000000000000000A',
+} as const;
+
 // Hyperliquid Configuration
 export const HYPERLIQUID_CONFIG = {
     BRIDGE_ADDRESS_ARBITRUM: '0x2Df1c51E09a42AD0809B739f5Ad8854a9554Dbc7', // Standard HL bridge on Arb
@@ -579,6 +610,9 @@ export const SWAP_CONFIG = {
         [NETWORKS.ARC_TESTNET.chainId]: { 'CurveArcStrategy': 100, 'ArcTestnetStrategy': 90 },
         [NETWORKS.ARBITRUM_ONE.chainId]: { 'OneInchSwapStrategy': 90, 'UniswapV3Strategy': 80, 'LiFiSwapStrategy': 60 },
         [NETWORKS.ARBITRUM_SEPOLIA.chainId]: { 'UniswapV3Strategy': 80, 'LiFiSwapStrategy': 60 },
+        // Metis Andromeda — no canonical 1inch/Uniswap v3 deployment; LiFi
+        // aggregates the native DEX liquidity (Netswap, Hercules, …).
+        [NETWORKS.METIS_ANDROMEDA.chainId]: { 'LiFiSwapStrategy': 100 },
     },
     TOKEN_PREFERENCES: {
         'PAXG': { 'OneInchSwapStrategy': 25 },
@@ -706,6 +740,7 @@ export function getTokenAddresses(chainId: number): Record<string, string> {
     if (chainId === NETWORKS.ARBITRUM_SEPOLIA.chainId) return ARBITRUM_SEPOLIA_TOKENS;
     if (chainId === NETWORKS.HASHKEY_MAINNET.chainId) return HASHKEY_TOKENS;
     if (chainId === NETWORKS.HASHKEY_TESTNET.chainId) return HASHKEY_TESTNET_TOKENS;
+    if (chainId === NETWORKS.METIS_ANDROMEDA.chainId) return METIS_ANDROMEDA_TOKENS;
     return chainId === NETWORKS.CELO_SEPOLIA.chainId ? CELO_SEPOLIA_TOKENS : MAINNET_TOKENS;
 }
 

@@ -487,6 +487,7 @@ export const TokenPriceService = {
       USDY: 'ondo-us-dollar-yield',
       WETH: 'weth',
       WBTC: 'wrapped-bitcoin',
+      METIS: 'metis-token',
       BTC: 'bitcoin',
       ETH: 'ethereum',
       NVDA: 'nvidia',
@@ -513,6 +514,7 @@ export const TokenPriceService = {
       'G$': 'g-gooddollar',
       WETH: 'eth-ethereum',
       WBTC: 'wbtc-wrapped-bitcoin',
+      METIS: 'metis-metis',
       BTC: 'btc-bitcoin',
       ETH: 'eth-ethereum',
     };
@@ -526,6 +528,7 @@ export const TokenPriceService = {
   getDefiLlamaPrefix(chainId: number): string | null {
     const map: Record<number, string> = {
       42161: 'arbitrum',
+      1088: 'metis',
       1: 'ethereum',
       137: 'polygon',
       10: 'optimism',
