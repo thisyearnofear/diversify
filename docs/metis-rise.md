@@ -102,3 +102,12 @@ wallets. What counts, in product-priority order:
 - [ ] Submit/refresh the application with verified contract addresses
 - [ ] January: user growth — the contest is traction, not deployment.
       25 valid users with 5+ tx or $5 each across 2+ days is the bar.
+
+## Application status (submitted 2027-01-01)
+
+- Google Form application SUBMITTED for the February 2027 ranking cycle (signed in as papaandthejimjams@gmail.com; copy of responses emailed).
+- Edit-response link (needed to add contract addresses after deployment):
+  https://docs.google.com/forms/u/0/d/e/1FAIpQLSdvn5euq-YFKF_sWAnnAUsBZp06W5vZcbOEG3GApFswaWDM7g/viewform?usp=form_confirm&edit2=2_ABaOnufI9eWOmRjsOv0BHqc2ce-kRlOIoTDld-WzCc7BcKAolxcFJNKA5oGklRlfoQ
+- Submitted with an honest in-progress note for contract addresses (deployment paused pending product reframe per market research, see docs/research/metis-rise-market/).
+- Submitted answers: name papa, telegram papajams, category DeFi, framework Custom MCP, rewards+deployer wallet 0x64074397C0243Bcdd68CE37F42DdefA3be8a7f22, Privy embedded-wallet answer for custody.
+- DEPLOYMENT PAUSED 2027-01-01: market research (docs/research/metis-rise-market/) showed (a) Metis chain TVL down 97% with ~395 daily active addresses and an unresolved bridge-minting reconciliation incident, (b) the diversified-currency-basket thesis contradicted by demand evidence. Decision: fix product positioning first; Metis deployment is a cheap option to resume later, not a strategy.
