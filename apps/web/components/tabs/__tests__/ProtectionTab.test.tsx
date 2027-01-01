@@ -924,15 +924,21 @@ describe("ProtectionTab — instrument shapes", () => {
     ).toBeInTheDocument();
   });
 
-  it("persona morphs the inspector: payment cycle rides the selected slice, no module meta-talk (§5 rail 4)", () => {
+  it("persona morphs the inspector: payment cycle rides an intent-focused slice, no module meta-talk (§5 rail 4)", () => {
+    // The cycle is the payment user's resting object — there is no ring to
+    // tap. A slice inspector is still reachable the only way it genuinely
+    // can be: an asset intent hand-off on a plan-carrying payment user.
     mockMoneyPurpose = "upcoming_payment";
     mockFinancialStrategy = "africapitalism";
+    navState.pendingIntent = {
+      tab: "protect",
+      intent: { source: "home", asset: "cUSD" },
+    };
     vi.mocked(useWalletContext).mockReturnValue({
       address: "0xabc",
       chainId: 42220,
     } as any);
     render(<ProtectionTab userRegion="USA" portfolio={MOCK_PORTFOLIO} />);
-    fireEvent.click(screen.getByTestId("ring-select-cusd"));
     // The design-contract aside is gone (§3): the badge alone names it.
     expect(screen.queryByText(/not a module/)).not.toBeInTheDocument();
     // The slice inspector links out to the one cycle tool — it doesn't
@@ -2357,50 +2363,41 @@ describe("ProtectionTab — business morph (shieldMorph: cycle)", () => {
     cleanup();
   });
 
-  it("connected: the status rail offers the cycle entry instead of the sleeve wedge", () => {
+  it("connected: the resting Shield IS the payment cycle — no ring, no plan picker, no entry link", () => {
     render(<ProtectionTab userRegion="USA" portfolio={MOCK_PORTFOLIO} />);
-    expect(screen.getByTestId("cycle-entry")).toBeInTheDocument();
-    expect(screen.getByTestId("protection-plan-ring")).toHaveAttribute("data-sleeve-teaser", "false");
-  });
-
-  it("the cycle entry opens the payment-cycle inspector in next mode", () => {
-    render(<ProtectionTab userRegion="USA" portfolio={MOCK_PORTFOLIO} />);
-    fireEvent.click(screen.getByTestId("cycle-entry"));
-    expect(screen.getByTestId("payment-cycle-report")).toHaveAttribute(
-      "data-mode",
-      "next",
-    );
-    // While the inspector is open the rail steps aside.
+    // The cycle is the object (plan.md §5): a payment-purpose user has no
+    // savings-allocation ring waiting underneath, so the report renders
+    // directly as the resting stage rather than behind a rail link.
+    expect(screen.getByTestId("payment-cycle-report")).toHaveAttribute("data-mode", "next");
+    expect(screen.queryByTestId("protection-plan-ring")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("shield-ring")).not.toBeInTheDocument();
     expect(screen.queryByTestId("cycle-entry")).not.toBeInTheDocument();
   });
 
-  it("non-business personas keep the sleeve wedge", () => {
+  it("non-business personas keep the ring and the sleeve wedge", () => {
     adaptiveState.shieldMorph = "plan";
     render(<ProtectionTab userRegion="USA" portfolio={MOCK_PORTFOLIO} />);
     expect(screen.getByTestId("protection-plan-ring")).toHaveAttribute("data-sleeve-teaser", "true");
     expect(screen.queryByTestId("cycle-entry")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("payment-cycle-report")).not.toBeInTheDocument();
   });
 
-  it("payment purpose alone morphs the rail without an importer persona", () => {
+  it("payment purpose alone makes the cycle the resting object without an importer persona", () => {
     adaptiveState.shieldMorph = "plan";
     mockMoneyPurpose = "upcoming_payment";
     render(<ProtectionTab userRegion="USA" portfolio={MOCK_PORTFOLIO} />);
-    expect(screen.getByTestId("cycle-entry")).toBeInTheDocument();
+    expect(screen.getByTestId("payment-cycle-report")).toHaveAttribute("data-mode", "next");
+    expect(screen.queryByTestId("shield-ring")).not.toBeInTheDocument();
   });
 
-  it("walletless: the cycle entry replaces the sleeve wedge", () => {
+  it("walletless: the resting stage is the cycle, never the unconnected savings object", () => {
     vi.mocked(useWalletContext).mockReturnValue({
       address: null,
       chainId: null,
     } as any);
     render(<ProtectionTab userRegion="USA" portfolio={EMPTY_PORTFOLIO} />);
-    expect(screen.getByTestId("cycle-entry")).toBeInTheDocument();
-
-    fireEvent.click(screen.getByTestId("cycle-entry"));
-    expect(screen.getByTestId("payment-cycle-report")).toHaveAttribute(
-      "data-mode",
-      "next",
-    );
+    expect(screen.getByTestId("payment-cycle-report")).toHaveAttribute("data-mode", "next");
+    expect(screen.queryByTestId("shield-unconnected-object")).not.toBeInTheDocument();
   });
 });
 

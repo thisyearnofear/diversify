@@ -440,9 +440,12 @@ balances, or wallet-specific approval adapters. Tangem remains a possible
 approval/execution adapter and separate distribution experiment until its write
 schemas, quote terms, lifecycle states, and revocation model are proven.
 
-Remaining: the importer `FinancialStrategy` archetype (config sketch + Shield ring
-morph, no new tabs — the archetype lives inside the existing app until demand
-forces a split) · graduation-funnel measurement — events are wired
+Shipped: the cycle IS the object for payment-purpose users — their resting
+Shield is the payment-cycle report itself, never a savings-allocation ring
+(the importer-`FinancialStrategy` archetype was rejected as a category error:
+a business user's working capital is not a savings plan; surplus-cash
+treatment arrives when real users ask, not before) · Remaining:
+graduation-funnel measurement — events are wired
 (`graduation_signal_detected`/`_viewed`/`_clicked`/`_dismissed` →
 `cycle_report_run`); `pnpm funnel-outcomes` prints the 30-day stage counts,
 what's missing is the habit of reading it ·

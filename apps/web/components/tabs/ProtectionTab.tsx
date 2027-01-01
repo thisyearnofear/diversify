@@ -48,6 +48,7 @@ import { useShieldIntent } from "./protect/use-shield-intent";
 import { useShieldMode } from "./protect/use-shield-mode";
 import { useVoiceVerbRegistry } from "@/context/app/VoiceVerbContext";
 import { ShieldSliceInspector } from "./protect/ShieldSliceInspector";
+import { PaymentCycleReport } from "./protect/PaymentCycleReport";
 import { ShieldGuardianBand } from "./protect/ShieldGuardianBand";
 import { DEMO_PORTFOLIO } from "@/lib/demo-data";
 
@@ -1883,11 +1884,26 @@ export default function ProtectionTab({
   }
 
   // A payment intent transforms the primary stage, with or without a wallet
-  // or plan. The ring returns only when the user leaves the cycle.
-  if (mode.kind === "cycle") {
+  // or plan. The ring returns only when the user leaves the cycle — except
+  // in the business morph, where the cycle IS the object (plan.md §5): a
+  // payment-purpose user has no savings-allocation ring waiting underneath,
+  // so their resting stage renders the report directly rather than as a
+  // sheet whose close would lead back to a ring that never exists for them.
+  const businessCycleResting = businessMorph && mode.kind === "rest";
+  if (mode.kind === "cycle" || businessCycleResting) {
     return (
       <InstrumentShell
-        object={inspector}
+        object={
+          mode.kind === "cycle" ? inspector : (
+            <PaymentCycleReport
+              key={`rest-${isDemo ? "sample" : "live"}`}
+              defaultLocalCurrency={riskData?.code}
+              onAskGuardian={(prompt) => askAdvisor(prompt)}
+              initialMode="next"
+              sample={isDemo}
+            />
+          )
+        }
         status={isDemo ? <p className="text-xs text-ink-muted">Sample mode · no monitoring or execution</p> : undefined}
       />
     );

@@ -88,13 +88,13 @@ or a yield farming dashboard.
 - **Philosophy/values system** — live and deeply integrated. Strategy configs, AI prompts, asset filtering, compliance, and Shield's plan ring all adapt to the user's chosen philosophy.
 - **Retail FX-risk awareness** — the country/currency risk moment, the curated depreciation dataset, the gold counterfactual, and the wealth-protection calculator (Shield's empty-wallet inspector) are live in the app.
 - **SME FX-risk intelligence (consumer app)** — Shield's payment-cycle inspector is live, walletless: a per-cycle FX drag report for the next supplier payment ("Next payment") and a historical report for the last cycle ("Last cycle", trailing window, open-dataset mid-market rates). Connected users save purchase cycles and record payment outcomes; opting into monitoring lets the Guardian loop propose protection within 14 days of the payment date, and a separate consent allows supported execution (Celo local stable → USDm, within active Guardian limits).
-- **Retail → business graduation** — a behaviour-based prompt on Home (from the wallet's own swaps and saved cycles, phrased as a question, dismissible, instrumented) and a persona morph that gives business personas the payment-cycle entry on Shield.
+- **Retail → business graduation** — a behaviour-based prompt on Home (from the wallet's own swaps and saved cycles, phrased as a question, dismissible, instrumented) and a persona morph where the payment cycle IS the business user's Shield — their resting stage is the cycle report itself, never a savings-allocation ring.
 - **Guardian execution** — the Guardian loop proposes moves the user approves in one tap on Exchange; autonomous execution exists only through ERC-7715/7710 permissions enforced on-chain by the user's own smart account on supported chains. Every decision is recorded on the chain-aware ledger + 0G evidence.
 - **Best-yield engine** — vaults.fyi and GMX GM-pool deposits are integrated on Arbitrum.
 - **Enterprise audit** — the `x-api-key` enterprise gateway and audit export are implemented for B2B licensing.
 
 **North star / in progress:**
-- **SME FX-risk intelligence layer — remaining phases** — the importer/trader `FinancialStrategy` archetype, a GHS on/off-ramp partner, a rails design partner, and a measured graduation funnel ([`plan.md`](./plan.md) § 5, [`archive/strategy-2026-07.md`](./archive/strategy-2026-07.md)). The concierge FX drag report (`scripts/fx-drag-report.ts`) keeps validating the math with real traders.
+- **SME FX-risk intelligence layer — remaining phases** — a GHS on/off-ramp partner, a rails design partner, and a measured graduation funnel ([`plan.md`](./plan.md) § 5, [`archive/strategy-2026-07.md`](./archive/strategy-2026-07.md)). The concierge FX drag report (`scripts/fx-drag-report.ts`) keeps validating the math with real traders.
 
 The bounded, verifiable Guardian is the product. The savings app is where that
 bound earns trust; the FX-risk intelligence it runs on is the highest-value
@@ -182,8 +182,9 @@ Retail and enterprise are not competing priorities; they are one funnel:
    with personal savings, sees their currency risk quantified, builds
    trust in the autonomy and the on-chain proof.
 2. **Business (revenue)** — the same person graduates their working
-   capital: a cycle-aware Importer/Trader archetype with a per-cycle FX
-   drag report. For this persona, personal savings *is* working capital —
+   capital: for payment-purpose users the per-cycle FX drag report and its
+   protection ARE the product surface — no savings-plan ring underneath.
+   For this persona, personal savings *is* working capital —
    the funnel is one person at two levels of trust.
 3. **Protocol (scale)** — rails players license the intelligence +
    Guardian via the enterprise gateway (Track 1d) as embedded "treasury
@@ -373,6 +374,6 @@ See [`plan.md`](./plan.md) for active priorities (the 14-day quality plan is clo
 
 ## Adaptive experience
 
-The same backend serves all personas; the frontend is a configuration. Signals (geo, wallet, history, device) resolve an `AdaptivePersona` → `AdaptiveConfig` that morphs surfaces (`shieldMorph`: business personas get the payment-cycle entry on Shield) — never the dock order, no forks, no separate products. Phase 0 (FX drag calculator — now the payment-cycle inspector's "Last cycle" mode, with `/fx-drag-calculator` as a doorway; no wallet required) and Phase 1 (signal detection + the Shield business morph) are live, as is the behaviour-based graduation prompt; multi-corridor learning is planned.
+The same backend serves all personas; the frontend is a configuration. Signals (geo, wallet, history, device) resolve an `AdaptivePersona` → `AdaptiveConfig` that morphs surfaces (`shieldMorph`: for business personas the payment cycle is Shield's resting object — the report itself, not a link under a savings ring) — never the dock order, no forks, no separate products. Phase 0 (FX drag calculator — now the payment-cycle inspector's "Last cycle" mode, with `/fx-drag-calculator` as a doorway; no wallet required) and Phase 1 (signal detection + the Shield business morph) are live, as is the behaviour-based graduation prompt; multi-corridor learning is planned.
 
 Full design doc — signal schema, per-persona routing examples, implementation phases: [`internal/adaptive-experience.md`](./internal/adaptive-experience.md).
