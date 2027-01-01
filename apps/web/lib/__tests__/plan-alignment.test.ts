@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { scorePlanAlignment } from '../plan-alignment';
 import { STRATEGY_ALLOCATIONS, type PlanLeg } from '@/components/protection-cards/plan-preview';
 
-const BUEN_VIVIR = STRATEGY_ALLOCATIONS.buen_vivir; // cREAL 45 / COPm 35 / cUSD 20
+const BUEN_VIVIR = STRATEGY_ALLOCATIONS.buen_vivir; // cUSD 50 / PAXG 25 / USDY-yield 25
 
 describe('scorePlanAlignment', () => {
   it('returns a null score for an empty wallet', () => {
@@ -20,18 +20,18 @@ describe('scorePlanAlignment', () => {
 
   it('scores 100 on an exact fill', () => {
     const held = new Map([
-      ['cREAL', 45],
-      ['COPm', 35],
-      ['cUSD', 20],
+      ['cUSD', 50],
+      ['PAXG', 25],
+      ['USDY', 25],
     ]);
     expect(scorePlanAlignment(BUEN_VIVIR, held, 1000).score).toBe(100);
   });
 
-  it('scores a cUSD-only wallet under buen_vivir at 20 and flags cREAL', () => {
+  it('scores a cUSD-only wallet under buen_vivir at 50 and flags the gold gap', () => {
     const result = scorePlanAlignment(BUEN_VIVIR, new Map([['cUSD', 100]]), 1000);
-    expect(result.score).toBe(20);
-    expect(result.biggestGap?.token).toBe('cREAL');
-    expect(result.biggestGap?.gap).toBe(45);
+    expect(result.score).toBe(50);
+    expect(result.biggestGap?.token).toBe('PAXG');
+    expect(result.biggestGap?.gap).toBe(25);
   });
 
   it('clamps within 0..100 when a single token is over-held', () => {
@@ -46,16 +46,16 @@ describe('scorePlanAlignment', () => {
 
   it('scores held balances reported under the config ticker (USDm → cUSD)', () => {
     const result = scorePlanAlignment(BUEN_VIVIR, new Map([['USDm', 100]]), 1000);
-    expect(result.score).toBe(20); // identical to holding cUSD directly
+    expect(result.score).toBe(50); // identical to holding cUSD directly
     expect(result.legs.find((l) => l.token === 'cUSD')?.held).toBe(100);
   });
 
   it('sums both names of the same asset into one bucket', () => {
     const held = new Map([
-      ['USDm', 12], // config ticker
-      ['cUSD', 8],  // plan-facing name — same contract
-      ['cREAL', 45],
-      ['COPm', 35],
+      ['USDm', 30], // config ticker
+      ['cUSD', 20],  // plan-facing name — same contract
+      ['PAXG', 25],
+      ['USDY', 25],
     ]);
     expect(scorePlanAlignment(BUEN_VIVIR, held, 1000).score).toBe(100);
   });
@@ -68,9 +68,9 @@ describe('scorePlanAlignment', () => {
 
   it('reports null biggestGap when every gap is within ±2', () => {
     const held = new Map([
-      ['cREAL', 46],
-      ['COPm', 34],
-      ['cUSD', 20],
+      ['cUSD', 51],
+      ['PAXG', 24],
+      ['USDY', 25],
     ]);
     expect(scorePlanAlignment(BUEN_VIVIR, held, 1000).biggestGap).toBeNull();
   });

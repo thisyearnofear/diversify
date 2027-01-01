@@ -24,7 +24,7 @@ describe('authenticated saved allocation targets', () => {
     const res = await patch({ userAddress: address, strategy: 'africapitalism', allocationPlan: STRATEGY_PLANS.africapitalism });
     expect(res.code).toBe(200);
     const update = m.update.mock.calls[0][1];
-    expect(update.allocationPlan.slices.map((s: any) => s.target)).toEqual([60, 25, 15]);
+    expect(update.allocationPlan.slices.map((s: any) => s.target)).toEqual([45, 30, 25]);
     expect(update).not.toHaveProperty('allocations');
   });
   it('clears prior targets when changing strategy without a new vector', async () => {
@@ -50,7 +50,7 @@ describe('authenticated saved allocation targets', () => {
       strategy: 'custom',
       allocationPlan: { slices: [
         { exposure: 'USD', target: 60 },
-        { exposure: 'BRL', target: 40 },
+        { exposure: 'XAU', target: 40 },
       ], rules: {} },
     });
     expect(res.code).toBe(200);

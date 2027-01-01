@@ -1,4 +1,5 @@
 import { instrumentOn, instrumentsFor } from '../../config/exposures';
+import { getSwapExecutableChainIds } from '../../config/chain-capabilities';
 import { getTokenAddresses } from '../../config';
 import type { ExposurePlan } from '../../config/allocation-plans';
 import { validateAllocationPlan } from './allocation-plan-validation';
@@ -49,6 +50,12 @@ export type AllocationDecision = { action: 'HOLD'; reason: string } | Allocation
 const MAX_AGE = 5 * 60_000;
 const ADDRESS = /^0x[\da-f]{40}$/i;
 const supported = new Set([42220, 42161]);
+// Funding-side executability is chain-level on purpose: a shallow-market
+// instrument (KESm, BRLm, … — see SHALLOW_MARKET in config/exposures) is
+// never a *target*, but rotating OUT of a held position into dollars is the
+// protective direction and must stay proposable. The user still reviews the
+// live quote — slippage included — before signing.
+const swapExecutableChains = new Set(getSwapExecutableChainIds());
 const cents = (value: number) => Math.floor((value + 1e-9) * 100) / 100;
 
 /** Minimize L1 target-allocation distance for one same-chain trade.
@@ -117,7 +124,7 @@ export function optimizeAllocation(input: {
       const sourceBucket = holdingBucket[i];
       const surplus = sourceBucket < 0 ? funding.valueUsd : Math.max(0, -gaps[sourceBucket]);
       if (sourceBucket === destination || surplus <= 0 ||
-          !instrumentOn(funding.symbol, funding.chainId)?.executable ||
+          !swapExecutableChains.has(funding.chainId) ||
           (plan.rules.excludeYield && instrumentOn(funding.symbol, funding.chainId)?.yieldBearing)) continue;
       const targets = instrumentsFor(slice.exposure, { executableOnly: true })
         .filter((t) => t.chainId === funding.chainId && t.yieldBearing === (slice.prefer === 'yield'))

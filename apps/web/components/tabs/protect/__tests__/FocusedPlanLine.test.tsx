@@ -38,7 +38,7 @@ describe("FocusedPlanLine — the reading names the actual mix", () => {
     );
     const line = screen.getByTestId("focused-plan-line");
     expect(line).toHaveTextContent("Africapitalism");
-    expect(line).toHaveTextContent("Starting mix · Shilling 60% · Dollar 25% · +1 more");
+    expect(line).toHaveTextContent("Starting mix · Dollar 45% · Gold 30% · +1 more");
     expect(line).not.toHaveTextContent("Build the motherland");
   });
 
@@ -66,16 +66,16 @@ describe("FocusedPlanLine — the reading names the actual mix", () => {
       />,
     );
     const lines = screen.getAllByTestId("focused-plan-line");
-    expect(lines[lines.length - 1]).toHaveTextContent("Real 45%");
+    expect(lines[lines.length - 1]).toHaveTextContent("Dollar 50%");
   });
 
   it("a more-reserve preview reflects the adjusted targets it is handed", () => {
     const conservative = resolvePlan({ strategy: "africapitalism", riskTolerance: "Conservative" }).legs;
     render(<FocusedPlanLine strategyId="africapitalism" legs={conservative} />);
     expect(screen.getByTestId("focused-plan-line")).toHaveTextContent(
-      `Shilling ${conservative[0].percent}%`,
+      `Dollar ${conservative[0].percent}%`,
     );
-    expect(conservative[0].percent).not.toBe(60);
+    expect(conservative[0].percent).not.toBe(45);
   });
 
   it("no focus renders no label — the hole already names the act", () => {

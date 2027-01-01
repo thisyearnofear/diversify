@@ -139,6 +139,27 @@ export interface Instrument {
 
 const HYPERLIQUID = NETWORKS.HYPERLIQUID.chainId;
 
+/**
+ * Shallow-market instruments — listed on a swap-executable chain, but real
+ * liquidity cannot fill a savings-sized buy. Evidence (2026-12-31 on-chain
+ * snapshot, docs/research/metis-rise-market/mento.md): KESm ~$66k supply
+ * with a sampled pool holding ~$119 of USDm and double-digit slippage
+ * reported on ~$500 swaps; COPm ~$24k; PHPm ~$25k; GHSm ~$23k; XOFm ~$9k;
+ * ZARm ~$0.6k; BRLm ~$195k. The hard-currency Mento siblings are no deeper
+ * (GBPm ~$92k, JPYm ~$71k, CHFm ~$60k, AUDm ~$15k, CADm ~$0.7k).
+ *
+ * These stay counted when held — a user's existing position is real and the
+ * measurement layer values it, and rotating OUT of one into dollars is the
+ * protective direction — but the Guardian never recommends buying them, so
+ * no plan slice can target their exposure through them. EURm (~$1.5m
+ * supply, live cross-chain activity) is the one borderline case left
+ * executable; revisit both directions as depth changes.
+ */
+const SHALLOW_MARKET: ReadonlySet<string> = new Set([
+  'KESm', 'PHPm', 'COPm', 'BRLm', 'GHSm', 'XOFm', 'ZARm', 'NGNm',
+  'GBPm', 'JPYm', 'CHFm', 'AUDm', 'CADm',
+]);
+
 function buildInstruments(): Instrument[] {
   const executableChains = new Set(getSwapExecutableChainIds());
   const out: Instrument[] = [];
@@ -148,7 +169,11 @@ function buildInstruments(): Instrument[] {
     for (const symbol of symbols) {
       const exposure = exposureOf(symbol);
       if (!exposure) continue;
-      const executable = !testnet && chainId !== HYPERLIQUID && executableChains.has(chainId);
+      const executable =
+        !testnet &&
+        chainId !== HYPERLIQUID &&
+        executableChains.has(chainId) &&
+        !SHALLOW_MARKET.has(symbol);
       out.push({
         symbol,
         exposure,

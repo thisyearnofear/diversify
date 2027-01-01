@@ -50,18 +50,25 @@ adapter, alongside source coverage and on-chain policy still requiring work.
    product. It is the **retention layer** — the reason someone stays when the
    yield is identical elsewhere — and it is deliberately *not* the headline.
 
-**Two audiences, one engine.** Savers in volatile-currency economies protect
-purchasing power. Businesses and savers in strong-currency economies take
-emerging-market exposure deliberately, with the FX cost quantified rather than
-hidden — and an SME that earns in one currency while owing a supplier in another
-can see exactly what that window costs it per payment cycle. An importer in Accra
-bleeding cedi margin and a London saver allocating to KESm under an
-Africapitalist plan are the same machinery seen from opposite ends. The persona
-changes the frame, not the engine.
+**One primary audience, one engine — measured honestly.** Savers in
+volatile-currency economies protect purchasing power, and an SME that earns in
+one currency while owing a supplier in another can see exactly what that window
+costs it per payment cycle. The demand evidence is unambiguous
+(`research/metis-rise-market/`): savers answer currency debasement with dollars
+plus simple trusted hedges — gold above all — not multi-currency baskets, and
+the regional-currency instruments a basket would need are too thin to execute
+(KESm's entire market depth is hundreds of dollars). So the saver's home
+currency is what the product *measures* — the exposure being protected against —
+never an allocation target, and the allocation menu spans only what can
+actually fill: liquid dollars, treasury yield, gold, euros. Developed-market
+users still appear — as measurers of emerging-market exposure they already
+carry (trade, family, payroll), not as basket buyers. The persona changes the
+frame, not the engine.
 
 The **Guardian** is the agent that executes the protection. It monitors markets,
-detects inflation and FX shifts, and routes between **Celo/Mento** (regional
-stablecoins, low-cost savings) and **Arbitrum** (deep liquidity, RWA yield)
+detects inflation and FX shifts, and routes between **Celo/Mento** (dollar
+and euro stablecoins, low-cost savings) and **Arbitrum** (deep liquidity,
+gold and RWA yield)
 today; the **HashKey** APAC ledger is deployed and seeded but stays behind an
 "APAC rail — coming soon" banner until its frontend env var is set, and savings
 decisions do not route to it before then. Walletless visitors can inspect a
@@ -144,13 +151,16 @@ to manually monitor macro data, risk signals, and yield opportunities.
 They want one practical answer — hold, rebalance, or de-risk — with
 attached proof, not a verbose AI explanation.
 
-The same persona exists mirrored in developed markets: a saver or small
-business that trades with emerging economies, or simply wants exposure
-aligned with their cultural values or philosophy (Sharia-compliant,
-Africapitalist, community-first) rather than generic yield. For them the
-FX line runs the other way — taking *on* emerging-market exposure
-deliberately, with the depreciation risk quantified rather than hidden —
-but the product surface is identical: one practical answer, with proof.
+A secondary persona exists in developed markets: a saver or small business
+that trades with emerging economies and already carries that exposure —
+supplier invoices, family support, payroll — or simply wants their savings
+arranged along their cultural values or philosophy (Sharia-compliant,
+Africapitalist, community-first) rather than generic yield. For them the FX
+line is measurement first — what emerging-market exposure they already hold
+and what it costs — and the product surface is identical: one practical
+answer, with proof. What the evidence does not support is the inverse trade:
+there is no demonstrated retail demand for buying *into* emerging-market
+currency baskets, and no liquid instruments to do it with.
 
 ## North Star — The Importer & the Retail→Business Funnel
 
@@ -201,13 +211,22 @@ encodes venue-level or on-chain allocation enforcement.
 
 | Philosophy | Priority | Sample starting mix (editable) |
 |-----------|----------|-------------------------------|
-| **Africapitalism** | African prosperity | KES 60 · USD 25 · EUR 15 |
-| **Buen Vivir** | Latin American balance | BRL 45 · COP 35 · USD 20 |
+| **Africapitalism** | African prosperity | USD 45 liquid · XAU 30 · USD 25 yield |
+| **Buen Vivir** | Latin American balance | USD 50 liquid · XAU 25 · USD 25 yield |
 | **Pan-Caribbean** | Imported-inflation defence | USD 50 · XAU 30 · EUR 20 |
-| **Confucian** | East Asian prudence | USD 70 liquid · 30 yield-preferred |
-| **Gotong Royong** | Southeast Asian mutual aid | USD 50 liquid · PHP 30 · 20 yield-preferred |
+| **Confucian** | East Asian prudence | USD 70 liquid · USD 30 yield |
+| **Gotong Royong** | Southeast Asian mutual aid | USD 50 liquid · USD 30 yield · XAU 20 |
 | **Islamic Finance** | Sharia-compliant | XAU 50 · USD 50 — no interest-bearing legs |
-| **Global Diversification** | Maximum spread | USD 25 · EUR 20 · KES 20 · BRL 15 · COP 10 · PHP 10 |
+| **Global Diversification** | Maximum spread | USD 40 · XAU 25 · EUR 20 · USD 15 yield |
+
+Every leg resolves only to instruments that can actually fill at savings
+scale — liquid dollars, treasury yield, gold, euros. Regional currencies
+(KES, NGN, BRL, COP, PHP…) are *measured* exposures — what a saver's income
+and expenses are denominated in, what the plan protects against — and are
+counted when held, but never recommended as allocation targets while their
+on-chain instruments stay too thin to execute (evidence:
+`research/metis-rise-market/`). Philosophy is the emphasis layer: which hard
+anchor leads, how much yield, and the copy that carries the identity.
 
 **Custom** sits outside the philosophies: it is a construction path seeded
 from a named plan or existing holdings (walletless starts from a valid

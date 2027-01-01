@@ -37,7 +37,7 @@ describe("PlanFloorControl — balance preview", () => {
   it("idle: one caption names the saved floor and the honesty caveat", () => {
     renderControl();
     expect(screen.getByTestId("balance-consequence")).toHaveTextContent(
-      "Dollar reserve · 25% — dollar-pegged, not risk-free",
+      "Dollar reserve · 45% — dollar-pegged, not risk-free",
     );
     expect(screen.queryByText(/Explore without/)).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Use this balance" })).not.toBeInTheDocument();
@@ -52,15 +52,15 @@ describe("PlanFloorControl — balance preview", () => {
       onApply: vi.fn(),
     });
     expect(screen.getByTestId("balance-consequence")).toHaveTextContent(
-      "Dollar reserve 25% → 40%",
+      "Dollar reserve 45% → 60%",
     );
-    expect(screen.getByTestId("balance-trade-off")).toHaveTextContent("Shilling · Kenya 60% → 48%");
+    expect(screen.getByTestId("balance-trade-off")).toHaveTextContent("Gold · Global 30% → 22%");
     expect(screen.getByTestId("balance-trade-off")).toHaveTextContent("more in the liquid dollar reserve");
   });
 
   it("makes the opposite exposure trade-off explicit, without promising returns", () => {
     renderControl({ value: "Aggressive", legs: legsForRisk(getArchetypeAllocations("africapitalism"), "Aggressive"), isPreviewing: true });
-    expect(screen.getByTestId("balance-trade-off")).toHaveTextContent("Shilling · Kenya 60% → 72%");
+    expect(screen.getByTestId("balance-trade-off")).toHaveTextContent("Gold · Global 30% → 38%");
     expect(screen.getByTestId("balance-trade-off")).toHaveTextContent("less in the liquid dollar reserve");
     expect(screen.queryByText(/guaranteed|earn more/i)).not.toBeInTheDocument();
   });

@@ -49,6 +49,9 @@ describe("custom plan — starting points", () => {
   });
 
   it("choosing Custom directly starts from current exposures, aggregated across chains", () => {
+    // KESm is shallow-market tracked-only: it counts in the wallet, but a
+    // plan can never target it, so the starting mix skips it and the
+    // fillable exposures (USD 600, XAU 200) carry the weights.
     const plan = customFromHoldings([
       { symbol: "USDC", chainId: 42161, value: 300 },
       { symbol: "USDm", chainId: 42220, value: 300 },
@@ -56,7 +59,7 @@ describe("custom plan — starting points", () => {
       { symbol: "PAXG", chainId: 42161, value: 200 },
     ]);
     expect(plan?.from).toBeNull();
-    expect(targets(plan!)).toEqual([["USD", 60], ["KES", 20], ["XAU", 20]]);
+    expect(targets(plan!)).toEqual([["USD", 75], ["XAU", 25]]);
   });
 
   it("pads a single-exposure wallet to two slices and skips untradeable exposures", () => {
@@ -103,24 +106,35 @@ describe("custom plan — editing", () => {
     expect(removeSlice(two, 0)).toBe(two);
   });
 
-  it("+ Add takes 5% proportionally and caps at six slices", () => {
-    let plan = addSlice(panCaribbean, "KES");
-    valid(plan);
-    expect(plan.slices.at(-1)).toEqual({ exposure: "KES", target: 5 });
-    for (const e of ["BRL", "PHP", "COP"] as const) plan = addSlice(plan, e);
-    expect(plan.slices).toHaveLength(6);
-    valid(plan);
-    expect(addSlice(plan, "CHF" as never)).toBe(plan);
-    expect(addableExposures(plan)).toEqual([]);
+  it("+ Add refuses shallow-market exposures outright", () => {
+    // Regional currencies are measured, never targeted: adding them is a no-op.
+    for (const e of ["KES", "BRL", "PHP", "COP", "NGN", "GHS", "XOF", "ZAR"] as const) {
+      expect(addSlice(panCaribbean, e), e).toBe(panCaribbean);
+    }
+  });
+
+  it("+ Add takes 5% proportionally for a fillable exposure", () => {
+    const confucian = customFromLegs(STRATEGY_ALLOCATIONS.confucian, {}, "confucian");
+    const next = addSlice(confucian, "XAU");
+    valid(next);
+    expect(next.slices.at(-1)).toEqual({ exposure: "XAU", target: 5 });
+    expect(next.slices.map((s) => s.exposure)).toEqual(["USD", "USD", "XAU"]);
   });
 
   it("offers only executable exposures, with the chain they'd fill on", () => {
-    const options = addableExposures(panCaribbean, [{ symbol: "USDm", chainId: 42220, value: 10 }]);
+    const confucian = customFromLegs(STRATEGY_ALLOCATIONS.confucian, {}, "confucian");
+    const options = addableExposures(confucian, [{ symbol: "USDm", chainId: 42220, value: 10 }]);
     const exposures = options.map((o) => o.exposure);
+    // Confucian already holds USD liquid + yield; the honest addable universe
+    // is the hard assets with real liquidity — never regional currencies.
     expect(exposures).not.toContain("USD");
-    expect(exposures).not.toContain("XAU");
     expect(exposures).not.toContain("US_EQUITY");
-    expect(options.find((o) => o.exposure === "KES")?.chain).toBe("Celo");
+    for (const regional of ["KES", "BRL", "PHP", "COP", "NGN", "GHS", "XOF", "ZAR"]) {
+      expect(exposures).not.toContain(regional);
+    }
+    expect(exposures).toContain("XAU");
+    expect(exposures).toContain("EUR");
+    expect(options.find((o) => o.exposure === "XAU")?.chain).toBe("Arbitrum");
     for (const o of options) expect(["Celo", "Arbitrum"]).toContain(o.chain);
   });
 

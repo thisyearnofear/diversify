@@ -20,7 +20,7 @@ beforeEach(() => {
   mocks.permission.mockResolvedValue(null);
   const now = Date.now();
   mocks.snapshot.mockResolvedValue({ address, capturedAt: now, complete: true, estimated: false, scope: 'ERC-20 savings', errors: [], holdings: [{
-    symbol: 'USDm', chainId: 42220, tokenAddress: getTokenAddresses(42220).USDm,
+    symbol: 'USDC', chainId: 42161, tokenAddress: getTokenAddresses(42161).USDC,
     balance: 1000, rawBalance: '1000000000', decimals: 6, valueUsd: 1000, priceUsd: 1, priceAsOf: now, priceSource: 'contract-price',
   }] });
 });
@@ -29,7 +29,7 @@ describe('authenticated deterministic allocation analysis', () => {
     const res = await post({ userAddress: `0x${'2'.repeat(40)}`, portfolio: { totalValue: 999999 }, config: { strategy: 'islamic' } });
     expect(mocks.profile).toHaveBeenCalledWith(address);
     expect(mocks.snapshot).toHaveBeenCalledWith(address);
-    expect(res.body.advice).toMatchObject({ action: 'SWAP', targetToken: 'KESm', executionMode: 'ADVISORY', allocationProposal: { amountUsd: 50, totalUsd: 1000, driftAfterUsd: 1400 } });
+    expect(res.body.advice).toMatchObject({ action: 'SWAP', targetToken: 'PAXG', executionMode: 'ADVISORY', allocationProposal: { amountUsd: 50, totalUsd: 1000, driftAfterUsd: 1000 } });
     expect(res.body.advice).not.toHaveProperty('expectedSavings');
     expect(res.body.advice).not.toHaveProperty('arcTxHash');
   });

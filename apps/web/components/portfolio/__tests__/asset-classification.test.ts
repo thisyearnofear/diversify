@@ -43,7 +43,11 @@ describe('isTrackedAsset', () => {
     it('returns false for native volatile tokens', () => {
         expect(isTrackedAsset('CELO')).toBe(false);
         expect(isTrackedAsset('ETH')).toBe(true); // ETH IS in TOKEN_METADATA as a quote token
-        expect(isTrackedAsset('WETH')).toBe(false);
+        // WETH is in the catalog as a chain-support token (Robinhood, Metis) —
+        // like ETH, that makes it "tracked" here even though it is volatile
+        // and not a protection asset. Splitting quote/support tokens from the
+        // protection catalog is known remaining work.
+        expect(isTrackedAsset('WETH')).toBe(true);
         expect(isTrackedAsset('WBTC')).toBe(false);
     });
 
@@ -88,7 +92,7 @@ describe('classifyAssets', () => {
     it('handles an all-other portfolio (the CELO-only edge case)', () => {
         const tokens: TokenBalance[] = [
             makeToken({ symbol: 'CELO', value: 5000 }),
-            makeToken({ symbol: 'WETH', value: 240 }),
+            makeToken({ symbol: 'WBTC', value: 240 }),
         ];
         const result = classifyAssets(tokens);
 

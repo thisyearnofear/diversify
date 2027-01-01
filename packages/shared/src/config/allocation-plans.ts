@@ -11,17 +11,35 @@ export interface PlanSlice {
 export interface PlanRules { excludeYield?: boolean }
 export interface ExposurePlan { slices: PlanSlice[]; rules: PlanRules }
 
-/** Saved strategy baselines. Shield risk adjustments remain explicit overrides. */
+/**
+ * Saved strategy baselines. Shield risk adjustments remain explicit overrides.
+ *
+ * Evidence-first reshape (2027-01-01, docs/research/metis-rise-market/):
+ * plans allocate only across exposures with instruments that can actually
+ * fill at savings scale — dollars (liquid and yield-bearing), gold, euros.
+ * The earlier currency-basket shapes (60% KES, 45% BRL, …) targeted Mento
+ * regional stablecoins whose entire market depth is hundreds of dollars;
+ * executing them would have destroyed more value than the debasement they
+ * were meant to escape, and demand evidence says savers overwhelmingly
+ * choose dollars plus simple, trusted hedges (gold) — not baskets.
+ *
+ * A saver's regional currency does not disappear from the product: it is
+ * what their income and expenses are denominated in, so it stays in the
+ * measurement layer as the exposure they are protecting *against* — never
+ * an allocation target until liquidity is real. Philosophy survives as the
+ * emphasis layer: which hard anchor leads, how much yield, and the honest
+ * copy that carries the identity.
+ */
 export const STRATEGY_PLANS: Record<string, ExposurePlan> = {
   africapitalism: { rules: {}, slices: [
-    { exposure: 'KES', target: 60, region: 'Kenya', why: 'Kenyan-shilling exposure — the regional leg of this plan' },
-    { exposure: 'USD', target: 25, region: 'US', why: 'Dollar floor for the plan' },
-    { exposure: 'EUR', target: 15, region: 'EU', why: 'Euro leg — a second anchor' },
+    { exposure: 'USD', target: 45, region: 'Savings core', why: 'Liquid dollar core — savings already moved out of harm’s way stay reachable' },
+    { exposure: 'XAU', target: 30, region: 'Global', why: 'Gold — the anchor generations of savers across the continent have trusted' },
+    { exposure: 'USD', target: 25, region: 'Treasury yield', why: 'Treasury yield — community wealth that compounds while it waits', prefer: 'yield' },
   ] },
   buen_vivir: { rules: {}, slices: [
-    { exposure: 'BRL', target: 45, region: 'Brazil', why: "Brazil's real — the LatAm anchor" },
-    { exposure: 'COP', target: 35, region: 'Colombia', why: 'Colombian peso — the second LatAm leg' },
-    { exposure: 'USD', target: 20, region: 'US', why: 'Dollar floor for the plan' },
+    { exposure: 'USD', target: 50, region: 'Savings core', why: 'Liquid dollar core — stability first, the base of communal wellbeing' },
+    { exposure: 'XAU', target: 25, region: 'Global', why: 'Gold — a shared store of value no single government prints' },
+    { exposure: 'USD', target: 25, region: 'Treasury yield', why: 'Treasury yield — the collective upside, compounding for the community', prefer: 'yield' },
   ] },
   pan_caribbean: { rules: {}, slices: [
     { exposure: 'USD', target: 50, region: 'US', why: 'USD-pegged core against imported inflation' },
@@ -34,16 +52,14 @@ export const STRATEGY_PLANS: Record<string, ExposurePlan> = {
   ] },
   gotong_royong: { rules: {}, slices: [
     { exposure: 'USD', target: 50, region: 'Savings core', why: 'Liquid dollar savings core' },
-    { exposure: 'PHP', target: 30, region: 'Philippines', why: 'Philippine peso — local leg' },
-    { exposure: 'USD', target: 20, region: 'Treasury yield', why: 'Treasury yield, shared upside', prefer: 'yield' },
+    { exposure: 'USD', target: 30, region: 'Treasury yield', why: 'Treasury yield — the shared upside, gotong royong compounding for everyone', prefer: 'yield' },
+    { exposure: 'XAU', target: 20, region: 'Global', why: 'Gold — the reserve of mutual protection' },
   ] },
   global: { rules: {}, slices: [
-    { exposure: 'USD', target: 25, region: 'Global', why: 'Global liquid core' },
-    { exposure: 'EUR', target: 20, region: 'EU', why: 'Europe' },
-    { exposure: 'KES', target: 20, region: 'Kenya', why: 'Africa' },
-    { exposure: 'BRL', target: 15, region: 'Brazil', why: 'Latin America' },
-    { exposure: 'COP', target: 10, region: 'Colombia', why: 'Latin America — second leg' },
-    { exposure: 'PHP', target: 10, region: 'Philippines', why: 'Asia' },
+    { exposure: 'USD', target: 40, region: 'Global', why: 'Global liquid dollar core' },
+    { exposure: 'XAU', target: 25, region: 'Global', why: 'Gold — the borderless hard anchor' },
+    { exposure: 'EUR', target: 20, region: 'EU', why: 'Euro — the second hard currency with real liquidity' },
+    { exposure: 'USD', target: 15, region: 'Treasury yield', why: 'Treasury yield — the compounding leg', prefer: 'yield' },
   ] },
   islamic: { rules: { excludeYield: true }, slices: [
     { exposure: 'XAU', target: 50, region: 'Global', why: 'Gold — asset-backed, no riba' },

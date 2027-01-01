@@ -50,11 +50,19 @@ describe("resolveInstrument", () => {
   });
 
   it("every pick is executable and never tracked-only", () => {
-    for (const exposure of ["USD", "EUR", "KES", "BRL", "XAU"] as const) {
+    for (const exposure of ["USD", "EUR", "XAU"] as const) {
       const pick = resolveInstrument(exposure);
       const inst = pick && instrumentOn(pick.symbol, pick.chainId);
       expect(inst?.executable, exposure).toBe(true);
       expect(inst?.trackedOnly, exposure).toBe(false);
+    }
+  });
+
+  it("shallow-market regional exposures resolve to nothing — never a target", () => {
+    // KESm & siblings are tracked-only (measured when held, never recommended):
+    // the resolver must refuse them as allocation targets outright.
+    for (const exposure of ["KES", "BRL", "PHP", "COP", "NGN", "GHS", "XOF", "ZAR"] as const) {
+      expect(resolveInstrument(exposure), exposure).toBeNull();
     }
   });
 });
@@ -65,23 +73,23 @@ describe("buildPlanContext", () => {
   });
 
   it("carries held and gap per exposure across chains, and stays under 1 KB", () => {
-    const ctx = ctxFor("africapitalism", [
+    const ctx = ctxFor("pan_caribbean", [
       { symbol: "USDC", chainId: ARB, value: 500 },
-      { symbol: "cKES", chainId: CELO, value: 300 },
-      { symbol: "KESm", chainId: CELO, value: 200 },
+      { symbol: "USDm", chainId: CELO, value: 300 },
+      { symbol: "USDT", chainId: CELO, value: 200 },
     ]);
-    const kes = ctx.slices.find((s) => s.exposure === "KES")!;
-    expect(kes.held).toBe(50);
-    expect(kes.gap).toBe(kes.target - 50);
-    expect(ctx.candidates.KES).toMatch(/@42220$/);
+    const usd = ctx.slices.find((s) => s.exposure === "USD" && !s.prefer)!;
+    expect(usd.held).toBe(100);
+    expect(usd.gap).toBe(usd.target - 100);
+    expect(ctx.candidates.USD).toMatch(/@(42220|42161)$/);
     expect(JSON.stringify(ctx).length).toBeLessThan(1024);
     expect(formatPlanContext(ctx).length).toBeLessThan(1024);
   });
 
   it("sanitizePlanContext drops forged candidates", () => {
-    const ctx = ctxFor("africapitalism", []);
-    const forged = sanitizePlanContext({ ...ctx, candidates: { ...ctx.candidates, KES: "PAXG@42161", USD: "GOLD@999" } });
-    expect(forged?.candidates.KES).toBeUndefined();
+    const ctx = ctxFor("pan_caribbean", []);
+    const forged = sanitizePlanContext({ ...ctx, candidates: { ...ctx.candidates, XAU: "GOLD@999", USD: "GOLD@999" } });
+    expect(forged?.candidates.XAU).toBeUndefined();
     expect(forged?.candidates.USD).toBeUndefined();
     expect(forged?.candidates.EUR).toBe(ctx.candidates.EUR);
     expect(sanitizePlanContext({ anchor: "XYZ", slices: [] })).toBeNull();

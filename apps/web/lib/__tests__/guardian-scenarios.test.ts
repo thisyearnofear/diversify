@@ -25,7 +25,7 @@ describe("Guardian scenario suite (canned replies through the server gate)", () 
   });
 
   it("Celo-only wallet fills a euro tilt on Celo", () => {
-    expect(byName("Celo-only wallet · Africapitalism euro").plan.tilts[0].instrument?.chainId).toBe(42220);
+    expect(byName("Celo-only wallet · Pan-Caribbean euro").plan.tilts[0].instrument?.chainId).toBe(42220);
   });
 
   it("Islamic plan with yield signals: the dollar tilt resolves to a non-yield dollar", () => {
@@ -44,7 +44,7 @@ describe("Guardian scenario suite (canned replies through the server gate)", () 
 
   it("a next move larger than the wallet is held back; the tilts still ship", () => {
     const r = byName("devaluation · Africapitalism · Celo-only").plan;
-    expect(r.tilts.map((t) => t.exposure)).toEqual(["KES", "USD"]);
+    expect(r.tilts.map((t) => t.exposure)).toEqual(["XAU", "USD"]);
     expect(r.nextMove).toBeNull();
     expect(r.rejected).toEqual([expect.objectContaining({ kind: "nextMove", reason: "amount_invalid" })]);
   });

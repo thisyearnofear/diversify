@@ -47,9 +47,9 @@ describe("mixForPhilosophy", () => {
 
   it("uses the Africapitalism allocation when that philosophy is set", () => {
     expect(mixForPhilosophy("africapitalism")).toEqual([
-      { token: "KESm", percent: 60 },
-      { token: "cUSD", percent: 25 },
-      { token: "cEUR", percent: 15 },
+      { token: "cUSD", percent: 45 },
+      { token: "PAXG", percent: 30 },
+      { token: "USDY", percent: 25 },
     ]);
   });
 });
@@ -79,7 +79,7 @@ describe("projection", () => {
     expect(gold).toBeGreaterThan(cash);
   });
 
-  it("Africapitalism mix sits between cash and gold — local slice still erodes", () => {
+  it("Africapitalism mix sits between cash and gold — the dollar legs still erode", () => {
     const mix = mixForPhilosophy("africapitalism");
     const cash = projectPurchasingPower(10_000, RATES.local, 5);
     const protectedValue = projectMix(10_000, mix, RATES, 5);

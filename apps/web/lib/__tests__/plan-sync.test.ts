@@ -16,7 +16,7 @@ describe("guardianPlanForShield", () => {
   it("a named plan syncs under its own id with a validated vector", () => {
     const target = guardianPlanForShield({ planId: "africapitalism" });
     expect(target?.strategy).toBe("africapitalism");
-    expect(target?.allocationPlan.slices.map((s) => s.target)).toEqual([60, 25, 15]);
+    expect(target?.allocationPlan.slices.map((s) => s.target)).toEqual([45, 30, 25]);
   });
 
   it("a custom plan seeded from named values syncs under the values id", () => {
@@ -48,7 +48,7 @@ describe("guardianPlanForShield", () => {
         rules: {},
         slices: [
           { exposure: "USD", target: 60 },
-          { exposure: "BRL", target: 40 },
+          { exposure: "XAU", target: 40 },
         ],
       },
     });

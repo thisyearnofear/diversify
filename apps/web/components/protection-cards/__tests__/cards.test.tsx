@@ -7,8 +7,8 @@ import { BuenVivirCard } from "../cards";
 describe("plan cards — allocation pills carry real splits", () => {
   it("Buen Vivir shows exposure + percent pills", () => {
     render(<BuenVivirCard />);
-    expect(screen.getByText("Real 45")).toBeInTheDocument();
-    expect(screen.getByText("Colombian peso 35")).toBeInTheDocument();
-    expect(screen.getByText("Dollar 20")).toBeInTheDocument();
+    expect(screen.getByText("Dollar 50")).toBeInTheDocument();
+    expect(screen.getByText("Gold 25")).toBeInTheDocument();
+    expect(screen.getByText("Dollar · yield 25")).toBeInTheDocument();
   });
 });

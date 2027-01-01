@@ -366,6 +366,7 @@ vi.mock("@/components/tabs/protect/ProtectionPlanRing", async () => {
           selectButton("PAXG", "ring-select-paxg"),
           selectButton("cREAL", "ring-select-creal"),
           selectButton("cUSD", "ring-select-cusd"),
+          selectButton("cEUR", "ring-select-ceur"),
           selectButton("sleeve", "ring-select-sleeve"),
           suggestionTeaser
             ? React.createElement(
@@ -464,7 +465,7 @@ vi.mock("@/components/tabs/protect/PhilosophyCoinRail", () => ({
     React.createElement(
       "div",
       { "data-testid": "philosophy-coin-rail" },
-      ["africapitalism", "buen_vivir", "custom"].map((id) =>
+      ["africapitalism", "buen_vivir", "pan_caribbean", "custom"].map((id) =>
         React.createElement(
           "button",
           {
@@ -692,20 +693,20 @@ describe("ProtectionTab — instrument shapes", () => {
     // Idle: sheet closed — empty selection is a closed sheet, not closed rows.
     expect(screen.queryByTestId("inspector-sheet")).not.toBeInTheDocument();
 
-    // Select the KESm slice: 20% held vs 60% plan → 40pts light.
-    fireEvent.click(screen.getByTestId("ring-select-kesm"));
+    // Select the PAXG slice: 0% held vs 30% plan → 30pts light.
+    fireEvent.click(screen.getByTestId("ring-select-paxg"));
     expect(screen.getByTestId("inspector-sheet")).toBeInTheDocument();
-    expect(screen.getByText("Shilling position")).toBeInTheDocument();
-    expect(screen.getByText(/40 points light/)).toBeInTheDocument();
+    expect(screen.getByText("Gold position")).toBeInTheDocument();
+    expect(screen.getByText(/30 points light/)).toBeInTheDocument();
     // The one CTA: a single review action carrying the gap magnitude.
-    const review = screen.getByRole("button", { name: /Review move to KESm/ });
+    const review = screen.getByRole("button", { name: /Review move to PAXG/ });
     expect(review).toBeInTheDocument();
-    expect(review.textContent).toContain("~$2,000");
+    expect(review.textContent).toContain("~$1,500");
     expect(screen.getAllByRole("button", { name: /Review move to/ })).toHaveLength(1);
 
     // Tap the slice again: selection clears — the sheet unmounts, or (mid-exit
     // fold in jsdom) is collapsed to nothing. Both are "closed" to the user.
-    fireEvent.click(screen.getByTestId("ring-select-kesm"));
+    fireEvent.click(screen.getByTestId("ring-select-paxg"));
     const sheetAfterDeselect = screen.queryByTestId("inspector-sheet");
     if (sheetAfterDeselect) {
       expect(sheetAfterDeselect.style.height).toBe("0px");
@@ -719,7 +720,7 @@ describe("ProtectionTab — instrument shapes", () => {
       address: "0xabc",
       chainId: 42220,
     } as any);
-    // KESm 600/1000 = 60% held vs 60% plan → on target.
+    // PAXG 300/1000 = 30% held vs 30% plan → on target.
     const onTarget = {
       ...MOCK_PORTFOLIO,
       totalValue: 1000,
@@ -730,14 +731,14 @@ describe("ProtectionTab — instrument shapes", () => {
           totalValue: 1000,
           tokenCount: 2,
           balances: [
-            { symbol: "KESm", value: 600, chainId: 42220 },
-            { symbol: "USDC", value: 400, chainId: 42220 },
+            { symbol: "PAXG", value: 300, chainId: 42220 },
+            { symbol: "USDC", value: 700, chainId: 42220 },
           ],
         },
       ],
     } as any;
     render(<ProtectionTab userRegion="USA" portfolio={onTarget} />);
-    fireEvent.click(screen.getByTestId("ring-select-kesm"));
+    fireEvent.click(screen.getByTestId("ring-select-paxg"));
     const cta = screen.getByRole("button", { name: "Have Guardian keep this aligned" });
     fireEvent.click(cta);
     // One grant path: Shield hands off to the Guardian tab, it never signs.
@@ -762,18 +763,18 @@ describe("ProtectionTab — instrument shapes", () => {
           totalValue: 1000,
           tokenCount: 2,
           balances: [
-            { symbol: "KESm", value: 600, chainId: 42220 },
-            { symbol: "USDC", value: 400, chainId: 42220 },
+            { symbol: "PAXG", value: 300, chainId: 42220 },
+            { symbol: "USDC", value: 700, chainId: 42220 },
           ],
         },
       ],
     } as any;
     render(<ProtectionTab userRegion="USA" portfolio={onTarget} />);
-    fireEvent.click(screen.getByTestId("ring-select-kesm"));
+    fireEvent.click(screen.getByTestId("ring-select-paxg"));
     fireEvent.click(screen.getByRole("button", { name: "See Guardian activity" }));
     expect(mockNavigateToGuardian).toHaveBeenCalledTimes(1);
-    expect(mockNavigateToGuardian.mock.calls[0][0]?.summary).toContain("KESm");
-    expect(mockNavigateToGuardian.mock.calls[0][0]?.prompt).toContain("KESm");
+    expect(mockNavigateToGuardian.mock.calls[0][0]?.summary).toContain("PAXG");
+    expect(mockNavigateToGuardian.mock.calls[0][0]?.prompt).toContain("PAXG");
   });
 
   it("outside-plan slice: the primary CTA asks Guardian what to do", () => {
@@ -912,7 +913,7 @@ describe("ProtectionTab — instrument shapes", () => {
       chainId: 42220,
     } as any);
     render(<ProtectionTab userRegion="USA" portfolio={EMPTY_PORTFOLIO} />);
-    fireEvent.click(screen.getByTestId("ring-select-kesm"));
+    fireEvent.click(screen.getByTestId("ring-select-cusd"));
     // The shared buy control leads; copying the deposit address is the
     // quiet fallback, not the only path.
     expect(
@@ -931,7 +932,7 @@ describe("ProtectionTab — instrument shapes", () => {
       chainId: 42220,
     } as any);
     render(<ProtectionTab userRegion="USA" portfolio={MOCK_PORTFOLIO} />);
-    fireEvent.click(screen.getByTestId("ring-select-kesm"));
+    fireEvent.click(screen.getByTestId("ring-select-cusd"));
     // The design-contract aside is gone (§3): the badge alone names it.
     expect(screen.queryByText(/not a module/)).not.toBeInTheDocument();
     // The slice inspector links out to the one cycle tool — it doesn't
@@ -949,7 +950,7 @@ describe("ProtectionTab — instrument shapes", () => {
       chainId: 42220,
     } as any);
     // Aligned = the wallet's token split matches the plan legs
-    // (africapitalism: KESm 60 / cUSD 25 / cEUR 15).
+    // (africapitalism: cUSD 45 / PAXG 30 / USDY 25).
     render(
       <ProtectionTab
         userRegion="USA"
@@ -963,9 +964,9 @@ describe("ProtectionTab — instrument shapes", () => {
               totalValue: 1000,
               tokenCount: 3,
               balances: [
-                { symbol: "KESm", value: 600, chainId: 42220 },
-                { symbol: "cUSD", value: 250, chainId: 42220 },
-                { symbol: "cEUR", value: 150, chainId: 42220 },
+                { symbol: "cUSD", value: 450, chainId: 42220 },
+                { symbol: "PAXG", value: 300, chainId: 42220 },
+                { symbol: "USDY", value: 250, chainId: 42220 },
               ],
             },
           ],
@@ -1049,11 +1050,11 @@ describe("ProtectionTab — instrument shapes", () => {
     } as any);
     render(<ProtectionTab userRegion="USA" portfolio={MOCK_PORTFOLIO} />);
 
-    // MOCK_PORTFOLIO vs africapitalism (KESm 60 / cUSD 25 / cEUR 15):
-    // KESm is 20% held → the 40pt gap is the biggest.
+    // MOCK_PORTFOLIO vs africapitalism (cUSD 45 / PAXG 30 / USDY 25):
+    // nothing gold is held → the 30pt gap is the biggest.
     const cta = screen.getByTestId("shield-biggest-gap-cta");
-    expect(cta.textContent).toContain("KESm");
-    expect(cta.textContent).toContain("$2,000");
+    expect(cta.textContent).toContain("PAXG");
+    expect(cta.textContent).toContain("$1,500");
     // The CTA belongs to the object, not the status tier.
     expect(
       screen.getByTestId("shield-ring").contains(cta),
@@ -1067,8 +1068,8 @@ describe("ProtectionTab — instrument shapes", () => {
     // object's CTA steps aside (the button says the job — §3).
     fireEvent.click(cta);
     expect(screen.getByTestId("inspector-sheet")).toBeInTheDocument();
-    expect(screen.getByText("Shilling position")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Review move to KESm/ })).toBeInTheDocument();
+    expect(screen.getByText("Gold position")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Review move to PAXG/ })).toBeInTheDocument();
     expect(screen.queryByTestId("shield-biggest-gap-cta")).not.toBeInTheDocument();
   });
 
@@ -1086,7 +1087,7 @@ describe("ProtectionTab — instrument shapes", () => {
         </BalanceVisibilityProvider>,
       );
       const cta = screen.getByTestId("shield-biggest-gap-cta");
-      expect(cta.textContent).toContain("KESm");
+      expect(cta.textContent).toContain("PAXG");
       expect(cta.textContent).toContain("••••");
       expect(cta.textContent).not.toContain("$");
     } finally {
@@ -1115,11 +1116,11 @@ describe("ProtectionTab — instrument shapes", () => {
     };
     render(<ProtectionTab userRegion="USA" portfolio={usdmPortfolio} />);
 
-    // 100% USDm vs buen_vivir (cUSD 20 leg) scores exactly like 100% cUSD: 20.
+    // 100% USDm vs buen_vivir (cUSD 50 leg) scores exactly like 100% cUSD: 50.
     // Before canonicalisation this scored 0 — the wallet's whole balance read
     // as outside the plan.
     const hole = screen.getByTestId("ring-hole");
-    expect(hole.textContent).toContain("20%");
+    expect(hole.textContent).toContain("50%");
   });
 
   it("leg-why explains a plan slice but not an RWA slice (which explains itself)", () => {
@@ -1139,9 +1140,9 @@ describe("ProtectionTab — instrument shapes", () => {
     mockFinancialStrategy = "africapitalism";
     cleanup();
     render(<ProtectionTab userRegion="USA" portfolio={MOCK_PORTFOLIO} />);
-    fireEvent.click(screen.getByTestId("ring-select-kesm"));
+    fireEvent.click(screen.getByTestId("ring-select-cusd"));
     expect(screen.getByTestId("leg-why")).toHaveTextContent(
-      "Kenyan-shilling exposure — the regional leg of this plan",
+      "Liquid dollar core — savings already moved out of harm’s way stay reachable",
     );
   });
 
@@ -1276,15 +1277,16 @@ describe("ProtectionTab — instrument shapes", () => {
     expect(ring).toHaveAttribute("data-force-plan-legs", "true");
 
     fireEvent.click(screen.getByTestId("coin-buen_vivir"));
-    // Buen Vivir is a cREAL/COPm mix — this wallet holds KESm/cUSD/cEUR.
+    // Buen Vivir is a dollars-and-gold mix — this wallet holds KESm/WETH.
     // The ring slices must follow the previewed plan, never the holdings.
     const legs = JSON.parse(ring.getAttribute("data-legs") ?? "[]") as [string, number][];
     const tokens = legs.map(([token]) => token);
-    expect(tokens).toContain("cREAL");
+    expect(tokens).toContain("PAXG");
     expect(tokens).not.toContain("KESm");
+    expect(tokens).not.toContain("WETH");
     // The current plan's outline rides along for contrast.
     const ghost = JSON.parse(ring.getAttribute("data-ghost-legs") ?? "[]") as [string, number][];
-    expect(ghost.map(([token]) => token)).toContain("KESm");
+    expect(ghost.map(([token]) => token)).toContain("USDY");
   });
 
   it("a second coin tap opens the philosophy details sheet", () => {
@@ -1466,7 +1468,7 @@ describe("ProtectionTab — instrument shapes", () => {
     const dial = screen.getByTestId("plan-floor-control");
     // Under the ring, above the status tier — inside the object column.
     expect(screen.getByTestId("protection-plan-ring").contains(dial)).toBe(true);
-    expect(dial).toHaveTextContent("Dollar reserve · 25%");
+    expect(dial).toHaveTextContent("Dollar reserve · 45%");
     expect(
       screen.getByRole("radio", { name: "Balanced" }),
     ).toHaveAttribute("aria-checked", "true");
@@ -1474,7 +1476,7 @@ describe("ProtectionTab — instrument shapes", () => {
     expect(ring).toHaveAttribute("data-balance-preview", "false");
     expect(ring).toHaveAttribute(
       "data-legs",
-      JSON.stringify([["KESm", 60], ["cUSD", 25], ["cEUR", 15]]),
+      JSON.stringify([["cUSD", 45], ["PAXG", 30], ["USDY", 25]]),
     );
 
     fireEvent.click(screen.getByRole("radio", { name: "More reserve" }));
@@ -1483,17 +1485,17 @@ describe("ProtectionTab — instrument shapes", () => {
     expect(ring).toHaveAttribute("data-balance-preview", "true");
     expect(ring).toHaveAttribute(
       "data-legs",
-      JSON.stringify([["KESm", 48], ["cUSD", 40], ["cEUR", 12]]),
+      JSON.stringify([["cUSD", 60], ["PAXG", 22], ["USDY", 18]]),
     );
-    expect(dial).toHaveTextContent("Dollar reserve 25% → 40%");
+    expect(dial).toHaveTextContent("Dollar reserve 45% → 60%");
     expect(screen.queryByTestId("shield-biggest-gap-cta")).not.toBeInTheDocument();
     expect(screen.queryByTestId("shield-fund")).not.toBeInTheDocument();
     expect(screen.queryByTestId("inspector-sheet")).not.toBeInTheDocument();
     expect(mockNavigateToSwap).not.toHaveBeenCalled();
     expect(mockNavigateToGuardian).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByTestId("ring-select-kesm"));
-    expect(ring).toHaveAttribute("data-selected", "KESm");
+    fireEvent.click(screen.getByTestId("ring-select-cusd"));
+    expect(ring).toHaveAttribute("data-selected", "cUSD");
     expect(screen.queryByTestId("inspector-sheet")).not.toBeInTheDocument();
     expect(mockNavigateToSwap).not.toHaveBeenCalled();
 
@@ -1515,11 +1517,11 @@ describe("ProtectionTab — instrument shapes", () => {
     );
     expect(screen.getByTestId("protection-plan-ring")).toHaveAttribute(
       "data-legs",
-      JSON.stringify([["KESm", 48], ["cUSD", 40], ["cEUR", 12]]),
+      JSON.stringify([["cUSD", 60], ["PAXG", 22], ["USDY", 18]]),
     );
     fireEvent.click(screen.getByTestId("floor-affordance"));
     expect(screen.getByTestId("plan-floor-control")).toHaveTextContent(
-      "Dollar reserve · 40%",
+      "Dollar reserve · 60%",
     );
     profileState.riskTolerance = "Balanced";
   });
@@ -1533,8 +1535,8 @@ describe("ProtectionTab — instrument shapes", () => {
     fireEvent.click(screen.getByRole("radio", { name: "More exposure" }));
     const ring = screen.getByTestId("protection-plan-ring");
     expect(ring).toHaveAttribute("data-balance-preview", "true");
-    expect(ring).toHaveAttribute("data-legs", JSON.stringify([["KESm", 72], ["cUSD", 10], ["cEUR", 18]]));
-    expect(screen.getByTestId("plan-floor-control")).toHaveTextContent("Dollar reserve 25% → 10%");
+    expect(ring).toHaveAttribute("data-legs", JSON.stringify([["cUSD", 30], ["PAXG", 38], ["USDY", 32]]));
+    expect(screen.getByTestId("plan-floor-control")).toHaveTextContent("Dollar reserve 45% → 30%");
     expect(screen.getByRole("radio", { name: "More exposure" })).toHaveAttribute("aria-checked", "true");
     expect(ring).toHaveAttribute("data-sleeve-teaser", "false");
     expect(mockSetRiskTolerance).not.toHaveBeenCalled();
@@ -1565,7 +1567,7 @@ describe("ProtectionTab — instrument shapes", () => {
     expect(ring).toHaveAttribute("data-balance-preview", "false");
     expect(ring).toHaveAttribute(
       "data-legs",
-      JSON.stringify([["KESm", 60], ["cUSD", 25], ["cEUR", 15]]),
+      JSON.stringify([["cUSD", 45], ["PAXG", 30], ["USDY", 25]]),
     );
     expect(screen.getByTestId("shield-biggest-gap-cta")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Use this balance" })).not.toBeInTheDocument();
@@ -1732,7 +1734,7 @@ describe("ProtectionTab — instrument shapes", () => {
     mockFinancialStrategy = "africapitalism";
     vi.mocked(useWalletContext).mockReturnValue({
       address: "0xabc",
-      chainId: 42161, // Arbitrum — cREAL isn't deployed there
+      chainId: 42161, // Arbitrum — cEUR isn't deployed there
     } as any);
     render(<ProtectionTab userRegion="USA" portfolio={MOCK_PORTFOLIO} />);
 
@@ -1743,32 +1745,31 @@ describe("ProtectionTab — instrument shapes", () => {
 
     // First tap previews (delta rides in the hole); a second tap opens
     // the details sheet with the value chips.
-    fireEvent.click(screen.getByTestId("coin-buen_vivir"));
-    expect(screen.getByTestId("focused-plan-line")).toHaveTextContent("buen_vivir");
+    fireEvent.click(screen.getByTestId("coin-pan_caribbean"));
+    expect(screen.getByTestId("focused-plan-line")).toHaveTextContent("pan_caribbean");
     expect(screen.getByTestId("ring-hole").textContent).toMatch(/[+−]\d+%/);
-    fireEvent.click(screen.getByTestId("coin-buen_vivir"));
+    fireEvent.click(screen.getByTestId("coin-pan_caribbean"));
     const values = screen.getByTestId("plan-values");
-    expect(values).toHaveTextContent("Collective prosperity");
     expect(values.querySelectorAll("span").length).toBe(3);
 
     // Slice tap while comparing reads the previewed leg — no CTA.
-    fireEvent.click(screen.getByTestId("ring-select-creal"));
+    fireEvent.click(screen.getByTestId("ring-select-ceur"));
     const legRow = screen.getByTestId("compare-leg");
-    expect(legRow).toHaveTextContent("cREAL · 45% — Brazil's real — the LatAm anchor");
-    // cREAL isn't deployed on Celo — honesty line, not a block.
+    expect(legRow).toHaveTextContent("cEUR · 20% — Euro leg — a second anchor");
+    // cEUR isn't deployed on Arbitrum — honesty line, not a block.
     expect(screen.getByTestId("leg-unfillable")).toHaveTextContent(
       "Not on this network — needs a bridge",
     );
   });
 
   it("leg-unfillable shows on the slice inspector for a token absent on this chain", () => {
-    mockFinancialStrategy = "africapitalism";
+    mockFinancialStrategy = "pan_caribbean";
     vi.mocked(useWalletContext).mockReturnValue({
       address: "0xabc",
-      chainId: 42161, // Arbitrum — KESm isn't there
+      chainId: 42161, // Arbitrum — cEUR isn't there
     } as any);
     render(<ProtectionTab userRegion="USA" portfolio={MOCK_PORTFOLIO} />);
-    fireEvent.click(screen.getByTestId("ring-select-kesm"));
+    fireEvent.click(screen.getByTestId("ring-select-ceur"));
     expect(screen.getByTestId("leg-unfillable")).toBeInTheDocument();
     cleanup();
 
@@ -1778,7 +1779,7 @@ describe("ProtectionTab — instrument shapes", () => {
       chainId: 42220,
     } as any);
     render(<ProtectionTab userRegion="USA" portfolio={MOCK_PORTFOLIO} />);
-    fireEvent.click(screen.getByTestId("ring-select-kesm"));
+    fireEvent.click(screen.getByTestId("ring-select-ceur"));
     expect(screen.queryByTestId("leg-unfillable")).not.toBeInTheDocument();
   });
 
@@ -1968,7 +1969,7 @@ describe("ProtectionTab — status tier budget + treasury intent", () => {
     // The preview keeps the provisional context line; the wedge rests.
     expect(screen.getByTestId("protection-plan-ring")).toHaveAttribute("data-sleeve-teaser", "false");
     expect(screen.getByTestId("rwa-preview-context")).toHaveTextContent(
-      "Preview plan · no tokenized assets · wallet holds PAXG",
+      "Preview plan · tokenized PAXG · USDY",
     );
   });
 
@@ -2019,10 +2020,11 @@ describe("ProtectionTab — status tier budget + treasury intent", () => {
     };
     render(<ProtectionTab userRegion="USA" portfolio={MOCK_PORTFOLIO} />);
 
-    // africapitalism's only Africa leg is KESm — the slice inspector opens.
+    // No plan leg is in Africa any more — the wallet's held KESm is the
+    // in-region token, and the inspector opens on it as an off-plan holding.
     expect(screen.getByTestId("protection-plan-ring")).toHaveAttribute("data-selected", "KESm");
     expect(screen.getByTestId("inspector-sheet")).toBeInTheDocument();
-    expect(screen.getByText("Shilling position")).toBeInTheDocument();
+    expect(screen.getByText("KESm position")).toBeInTheDocument();
     expect(mockConsumeIntent).toHaveBeenCalledTimes(1);
   });
 
@@ -2068,7 +2070,7 @@ describe("ProtectionTab — status tier budget + treasury intent", () => {
     render(<ProtectionTab userRegion="USA" portfolio={MOCK_PORTFOLIO} />);
 
     expect(screen.getByTestId("protection-plan-ring")).toHaveAttribute("data-selected", "KESm");
-    expect(screen.getByText("Shilling position")).toBeInTheDocument();
+    expect(screen.getByText("KESm position")).toBeInTheDocument();
     expect(mockConsumeIntent).toHaveBeenCalledTimes(1);
   });
 });
@@ -2146,9 +2148,9 @@ describe("ProtectionTab — stronger-floor lens prompt", () => {
   it("a shilling-majority wallet keeps the dollar reserve — KES is only measured", () => {
     render(<ProtectionTab userRegion="USA" portfolio={underReserved} />);
     fireEvent.click(screen.getByTestId("floor-affordance"));
-    expect(screen.getByTestId("plan-floor-control")).toHaveTextContent("Dollar reserve · 25%");
+    expect(screen.getByTestId("plan-floor-control")).toHaveTextContent("Dollar reserve · 45%");
     expect(screen.getByTestId("plan-floor-control")).not.toHaveTextContent(/Shilling/);
-    // 30% dollars against a 25% dollar floor is under the 10-point surplus.
+    // 30% dollars against a 45% dollar floor is under the 10-point surplus.
     expect(screen.queryByTestId("shield-floor-prompt")).not.toBeInTheDocument();
     cleanup();
 
@@ -2158,15 +2160,15 @@ describe("ProtectionTab — stronger-floor lens prompt", () => {
         {
           ...underReserved.chains[0],
           balances: [
-            { symbol: "USDC", value: 2000, chainId: 42220 },
-            { symbol: "KESm", value: 3000, chainId: 42220 },
+            { symbol: "USDC", value: 3000, chainId: 42220 },
+            { symbol: "KESm", value: 2000, chainId: 42220 },
           ],
         },
       ],
     };
     render(<ProtectionTab userRegion="USA" portfolio={shillingMajorityDollarSurplus} />);
     const prompt = screen.getByTestId("shield-floor-prompt");
-    expect(prompt).toHaveTextContent("Wallet holds 40% — try a larger reserve");
+    expect(prompt).toHaveTextContent("Wallet holds 60% — try a larger reserve");
     expect(prompt).not.toHaveTextContent(/KES/);
     fireEvent.click(screen.getByTestId("floor-affordance"));
     expect(screen.getByTestId("plan-floor-control")).toHaveTextContent("Dollar reserve");
@@ -2191,10 +2193,10 @@ describe("ProtectionTab — stronger-floor lens prompt", () => {
     expect(ring).toHaveAttribute("data-balance-preview", "true");
     expect(ring).toHaveAttribute(
       "data-legs",
-      JSON.stringify([["KESm", 48], ["cUSD", 40], ["cEUR", 12]]),
+      JSON.stringify([["cUSD", 60], ["PAXG", 22], ["USDY", 18]]),
     );
     expect(screen.getByTestId("plan-floor-control")).toHaveTextContent(
-      "Dollar reserve 25% → 40%",
+      "Dollar reserve 45% → 60%",
     );
     expect(mockSetRiskTolerance).not.toHaveBeenCalled();
     expect(mockTrackFunnelEvent).toHaveBeenCalledWith("lens_open", {
@@ -2425,8 +2427,8 @@ describe("ProtectionTab — live line", () => {
     const line = screen.getByTestId("shield-live-line");
     // Directly under the full ring, inside the same object.
     expect(screen.getByTestId("shield-ring").contains(line)).toBe(true);
-    // KESm is the plan's largest non-USD leg — its watch cadence carries.
-    expect(line.textContent).toContain("Watch 🇰🇪:");
+    // PAXG is the plan's largest non-USD leg — its watch cadence carries.
+    expect(line.textContent).toContain("Watch 🥇:");
   });
 
   it("first visit: the sleeve wedge's cue takes the line's slot until the sleeve is opened", () => {
@@ -2454,13 +2456,13 @@ describe("ProtectionTab — live line", () => {
 });
 
 describe("ProtectionTab — Guardian tilt on the ring", () => {
-  const instrument = { symbol: "EURm", chainId: 42220 };
+  const instrument = { symbol: "PAXG", chainId: 42161 };
   const advice = (strategy: string) => ({
     guardianPlan: {
       strategy,
       anchor: "USD",
-      tilts: [{ exposure: "EUR", delta: 5, reason: "Euro steadier than the shilling", evidence: [], instrument }],
-      nextMove: { exposure: "EUR", amountAnchor: 40, amountUsd: 40, instrument },
+      tilts: [{ exposure: "XAU", delta: 5, reason: "Gold firmer than the dollar this season", evidence: [], instrument }],
+      nextMove: { exposure: "XAU", amountAnchor: 40, amountUsd: 40, instrument },
       rejected: [],
       fx: { rate: 1, source: "identity" },
     },
@@ -2480,7 +2482,7 @@ describe("ProtectionTab — Guardian tilt on the ring", () => {
     const ring = screen.getByTestId("protection-plan-ring");
     const saved = ring.getAttribute("data-legs");
     const wedge = screen.getByTestId("ring-select-tilt");
-    expect(wedge.textContent).toContain("Guardian suggests +5 Euro");
+    expect(wedge.textContent).toContain("Guardian suggests +5 Gold");
     expect(ring.getAttribute("data-ghost-legs")).not.toBe("[]");
 
     fireEvent.click(wedge);
@@ -2492,10 +2494,10 @@ describe("ProtectionTab — Guardian tilt on the ring", () => {
     fireEvent.click(screen.getByTestId("guardian-tilt-review"));
     expect(mockNavigateToSwap).toHaveBeenCalledWith(
       expect.objectContaining({
-        toToken: "EURm",
-        toChainId: 42220,
+        toToken: "PAXG",
+        toChainId: 42161,
         amount: "40",
-        reason: "Euro steadier than the shilling",
+        reason: "Gold firmer than the dollar this season",
         origin: { source: "guardian" },
       }),
     );
@@ -2537,29 +2539,29 @@ describe("ProtectionTab — Custom plan editor on the ring", () => {
     fireEvent.click(screen.getByTestId("custom-tweak"));
     expect(screen.getByTestId("shield-custom-editor")).toBeInTheDocument();
     expect(screen.getByTestId("ring-hole-static").textContent).toContain("Custom · from Africapitalism");
-    expect(legsOf()).toEqual([["KESm", 60], ["cUSD", 25], ["cEUR", 15]]);
+    expect(legsOf()).toEqual([["cUSD", 45], ["PAXG", 30], ["USDY", 25]]);
     expect(screen.queryByTestId("inspector-sheet")).not.toBeInTheDocument();
   });
 
   it("the slice stepper moves 5 points and the rest rebalance to 100", () => {
     render(<ProtectionTab userRegion="USA" portfolio={MOCK_PORTFOLIO} />);
     fireEvent.click(screen.getByTestId("custom-tweak"));
-    fireEvent.click(screen.getByTestId("ring-select-kesm"));
-    expect(screen.getByTestId("custom-slice-stepper").textContent).toContain("Shilling 60%");
+    fireEvent.click(screen.getByTestId("ring-select-cusd"));
+    expect(screen.getByTestId("custom-slice-stepper").textContent).toContain("Dollar 45%");
     fireEvent.click(screen.getByTestId("custom-step-up"));
-    expect(legsOf()).toEqual([["KESm", 65], ["cUSD", 20], ["cEUR", 15]]);
+    expect(legsOf()).toEqual([["cUSD", 50], ["PAXG", 25], ["USDY", 25]]);
     fireEvent.click(screen.getByTestId("custom-step-down"));
     fireEvent.click(screen.getByTestId("custom-step-down"));
     expect(sum(legsOf())).toBe(100);
-    expect(legsOf()[0]).toEqual(["KESm", 55]);
+    expect(legsOf()[0]).toEqual(["cUSD", 40]);
   });
 
   it("stepping a slice to zero removes it", () => {
     render(<ProtectionTab userRegion="USA" portfolio={MOCK_PORTFOLIO} />);
     fireEvent.click(screen.getByTestId("custom-tweak"));
-    fireEvent.click(screen.getByTestId("ring-select-kesm"));
-    for (let i = 0; i < 12; i++) fireEvent.click(screen.getByTestId("custom-step-down"));
-    expect(legsOf().map(([t]) => t)).toEqual(["cUSD", "cEUR"]);
+    fireEvent.click(screen.getByTestId("ring-select-cusd"));
+    for (let i = 0; i < 9; i++) fireEvent.click(screen.getByTestId("custom-step-down"));
+    expect(legsOf().map(([t]) => t)).toEqual(["PAXG", "USDY"]);
     expect(sum(legsOf())).toBe(100);
     expect(screen.queryByTestId("custom-slice-stepper")).not.toBeInTheDocument();
   });
@@ -2568,10 +2570,13 @@ describe("ProtectionTab — Custom plan editor on the ring", () => {
     render(<ProtectionTab userRegion="USA" portfolio={MOCK_PORTFOLIO} />);
     fireEvent.click(screen.getByTestId("custom-tweak"));
     fireEvent.click(screen.getByTestId("custom-add"));
-    expect(screen.getByTestId("custom-add-XAU").textContent).toBe("Gold · Arbitrum");
+    expect(screen.getByTestId("custom-add-EUR").textContent).toBe("Euro · Celo");
+    // Already in the plan, gold is not offered again — and the shilling is
+    // never offered: tracked-only, it can measure but never be a target.
+    expect(screen.queryByTestId("custom-add-XAU")).not.toBeInTheDocument();
     expect(screen.queryByTestId("custom-add-KES")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByTestId("custom-add-XAU"));
-    expect(legsOf()).toContainEqual(["PAXG", 5]);
+    fireEvent.click(screen.getByTestId("custom-add-EUR"));
+    expect(legsOf()).toContainEqual(["cEUR", 5]);
     expect(sum(legsOf())).toBe(100);
   });
 
@@ -2580,18 +2585,18 @@ describe("ProtectionTab — Custom plan editor on the ring", () => {
     fireEvent.click(screen.getByTestId("custom-tweak"));
     expect(screen.getByTestId("custom-provenance")).toHaveTextContent("Starting from Africapitalism · you set targets");
     expect(screen.getByTestId("custom-exact-note")).toHaveTextContent("exact percentages");
-    fireEvent.click(screen.getByTestId("ring-select-kesm"));
+    fireEvent.click(screen.getByTestId("ring-select-cusd"));
     fireEvent.click(screen.getByTestId("custom-step-up"));
-    expect(screen.getByTestId("custom-slice-delta")).toHaveTextContent("60% → 65%");
+    expect(screen.getByTestId("custom-slice-delta")).toHaveTextContent("45% → 50%");
     fireEvent.click(screen.getByTestId("custom-save"));
     expect(mockSetMultipleConfig).toHaveBeenCalledWith({
       customPlan: {
         from: "africapitalism",
         rules: {},
         slices: [
-          { exposure: "KES", target: 65 },
-          { exposure: "USD", target: 20 },
-          { exposure: "EUR", target: 15 },
+          { exposure: "USD", target: 50 },
+          { exposure: "XAU", target: 25 },
+          { exposure: "USD", target: 25, prefer: "yield" },
         ],
       },
       philosophy: "custom",
@@ -2612,14 +2617,14 @@ describe("ProtectionTab — Custom plan editor on the ring", () => {
     try {
       render(<ProtectionTab userRegion="USA" portfolio={MOCK_PORTFOLIO} />);
       fireEvent.click(screen.getByTestId("custom-tweak"));
-      fireEvent.click(screen.getByTestId("ring-select-kesm"));
+      fireEvent.click(screen.getByTestId("ring-select-cusd"));
       fireEvent.click(screen.getByTestId("custom-step-up"));
       fireEvent.click(screen.getByTestId("custom-save"));
       expect(updateStrategy).toHaveBeenCalledWith("0xabc", "africapitalism", expect.objectContaining({
         slices: expect.any(Array),
       }));
       const sent = updateStrategy.mock.calls[0]?.[2] as { slices: { target: number }[] };
-      expect(sent.slices.map((s) => s.target)).toEqual([65, 20, 15]);
+      expect(sent.slices.map((s) => s.target)).toEqual([50, 25, 25]);
     } finally {
       vaultState.vault = null;
       vaultState.updateStrategy = () => Promise.resolve();
@@ -2657,8 +2662,10 @@ describe("ProtectionTab — Custom plan editor on the ring", () => {
     fireEvent.click(screen.getByTestId("ring-hole"));
     fireEvent.click(screen.getByTestId("coin-custom"));
     expect(screen.getByTestId("ring-hole-static").textContent).toContain("Custom · from your wallet");
-    // $3,200 dollars across Celo + Arbitrum, $1,000 shillings; WETH has no plan exposure.
-    expect(legsOf()).toEqual([["cUSD", 75], ["KESm", 25]]);
+    // $3,200 dollars across Celo + Arbitrum; the $1,000 of KESm is tracked-only —
+    // counted in the wallet, never a plan target — and WETH has no plan exposure.
+    // A single fillable exposure pads to the two-slice minimum with euros.
+    expect(legsOf()).toEqual([["cUSD", 95], ["cEUR", 5]]);
   });
 
   it("a saved Custom plan draws on the ring and reopens in the editor", () => {
@@ -2738,10 +2745,10 @@ describe("ProtectionTab — walletless editor round-trips", () => {
   it("the focused line reads the previewed starting mix, not the tagline", () => {
     render(<ProtectionTab userRegion="USA" portfolio={EMPTY_PORTFOLIO} />);
     fireEvent.click(screen.getByTestId("coin-africapitalism"));
-    expect(screen.getByTestId("focused-plan-line")).toHaveTextContent("Shilling 60%");
-    expect(screen.getByTestId("focused-plan-line")).toHaveTextContent("Dollar 25%");
+    expect(screen.getByTestId("focused-plan-line")).toHaveTextContent("Dollar 45%");
+    expect(screen.getByTestId("focused-plan-line")).toHaveTextContent("Gold 30%");
     fireEvent.click(screen.getByTestId("coin-buen_vivir"));
-    expect(screen.getByTestId("focused-plan-line")).toHaveTextContent("Real 45%");
+    expect(screen.getByTestId("focused-plan-line")).toHaveTextContent("Dollar 50%");
   });
 });
 

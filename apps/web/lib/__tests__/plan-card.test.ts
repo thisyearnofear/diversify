@@ -9,9 +9,9 @@ describe('planCardContent', () => {
     expect(c!.nativeName).toBe('Ubuntu Economics');
     expect(c!.tagline).toBe('Build the motherland');
     expect(c!.targets).toEqual([
-      { region: 'Shilling', ideal: 60 },
-      { region: 'Dollar', ideal: 25 },
-      { region: 'Euro', ideal: 15 },
+      { region: 'Dollar', ideal: 45 },
+      { region: 'Gold', ideal: 30 },
+      { region: 'Dollar yield', ideal: 25 },
     ]);
     expect(c!.targets.reduce((sum, t) => sum + t.ideal, 0)).toBe(100);
   });

@@ -26,8 +26,8 @@ describe('getPlanPreview', () => {
 
     expect(preview.shieldAmount).toBe(2000);
     expect(preview.slices).toHaveLength(3);
-    expect(preview.slices[0]).toMatchObject({ token: 'KESm', percent: 60, amount: 1200 });
-    expect(preview.slices[1]).toMatchObject({ token: 'cUSD', percent: 25, amount: 500 });
+    expect(preview.slices[0]).toMatchObject({ token: 'cUSD', percent: 45, amount: 900 });
+    expect(preview.slices[1]).toMatchObject({ token: 'PAXG', percent: 30, amount: 600 });
     expect(preview.preservedValue).toBe(400);
   });
 
@@ -50,8 +50,8 @@ describe('getPlanPreview', () => {
       riskTolerance: 'Conservative',
     });
 
-    // Balanced cUSD 20 → Conservative floor 35.
-    expect(preview.slices.find((s) => s.token === 'cUSD')?.percent).toBe(35);
+    // Balanced cUSD 50 → Conservative floor 64 (shift +15, proportional rescale, drift repair).
+    expect(preview.slices.find((s) => s.token === 'cUSD')?.percent).toBe(64);
     const total = preview.slices.reduce((sum, s) => sum + s.amount, 0);
     expect(total).toBeCloseTo(preview.shieldAmount, 6);
     expect(preview.slices.reduce((sum, s) => sum + s.percent, 0)).toBe(100);
@@ -80,7 +80,7 @@ describe('floorPercent / legsForRisk — the dollar-floor dial', () => {
 
   it('floorPercent sums only dollar legs', () => {
     expect(floorPercent(islamic)).toBe(50);
-    expect(floorPercent(buenVivir)).toBe(20);
+    expect(floorPercent(buenVivir)).toBe(50);
   });
 
   it('Balanced and null return the same legs unchanged (same reference)', () => {
@@ -98,11 +98,11 @@ describe('floorPercent / legsForRisk — the dollar-floor dial', () => {
     ]);
   });
 
-  it('Aggressive lowers the floor with a 10% clamp (buen_vivir: cREAL 51 / COPm 39 / cUSD 10)', () => {
+  it('Aggressive lowers the floor with a 10% clamp (buen_vivir: cUSD 34 / PAXG 33 / USDY 33)', () => {
     expect(legsForRisk(buenVivir, 'Aggressive')).toMatchObject([
-      { token: 'cREAL', region: 'Brazil', percent: 51, why: "Brazil's real — the LatAm anchor" },
-      { token: 'COPm', region: 'Colombia', percent: 39, why: 'Colombian peso — the second LatAm leg' },
-      { token: 'cUSD', region: 'US', percent: 10, why: 'Dollar floor for the plan' },
+      { token: 'cUSD', percent: 34 },
+      { token: 'PAXG', percent: 33 },
+      { token: 'USDY', percent: 33 },
     ]);
   });
 
@@ -135,10 +135,16 @@ describe('floorPercent / legsForRisk — the dollar-floor dial', () => {
 });
 
 describe('describePlanDelta', () => {
-  it('names swapped tokens and the floor shift (buen_vivir → africapitalism)', () => {
+  it('names swapped tokens and the floor shift (pan_caribbean → africapitalism)', () => {
+    expect(
+      describePlanDelta(STRATEGY_ALLOCATIONS.pan_caribbean, STRATEGY_ALLOCATIONS.africapitalism),
+    ).toBe('Swaps cEUR → USDY · dollar floor 50% → 45%');
+  });
+
+  it('a weight-only change between same-token plans speaks as a floor shift', () => {
     expect(
       describePlanDelta(STRATEGY_ALLOCATIONS.buen_vivir, STRATEGY_ALLOCATIONS.africapitalism),
-    ).toBe('Swaps cREAL, COPm → KESm, cEUR · dollar floor 20% → 25%');
+    ).toBe('dollar floor 50% → 45%');
   });
 
   it('reports an identical mix', () => {
@@ -247,7 +253,7 @@ describe('resolvePlan — exposure plans', () => {
   });
 
   it('labels slices by exposure', () => {
-    expect(STRATEGY_ALLOCATIONS.africapitalism.map((l) => l.label)).toEqual(['Shilling', 'Dollar', 'Euro']);
+    expect(STRATEGY_ALLOCATIONS.africapitalism.map((l) => l.label)).toEqual(['Dollar', 'Gold', 'Dollar · yield']);
   });
 });
 
@@ -278,7 +284,7 @@ describe('anchor currency — the risk dial reserve', () => {
 
   it('a stable EUR anchor the plan holds becomes the reserve the dial shifts', () => {
     const plan = resolvePlan({
-      strategy: 'africapitalism',
+      strategy: 'pan_caribbean',
       riskTolerance: 'Conservative',
       anchorCurrency: 'EUR',
     });
@@ -295,8 +301,8 @@ describe('anchor currency — the risk dial reserve', () => {
   });
 
   it('describes a reserve shift in the anchor', () => {
-    const base = STRATEGY_ALLOCATIONS.africapitalism;
-    const conservative = legsForRisk(base, 'Conservative', 'KES');
-    expect(describePlanDelta(base, conservative, 'KES')).toBe('shilling floor 60% → 75%');
+    const base = STRATEGY_ALLOCATIONS.pan_caribbean;
+    const conservative = legsForRisk(base, 'Conservative', 'EUR');
+    expect(describePlanDelta(base, conservative, 'EUR')).toBe('euro floor 20% → 35%');
   });
 });
