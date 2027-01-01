@@ -1381,7 +1381,7 @@ describe("ProtectionTab — instrument shapes", () => {
     expect(screen.getByTestId("payment-cycle-report")).toHaveAttribute("data-mode", "next");
   });
 
-  it("?cycle=last opens the payment-cycle inspector in last mode (the /fx-drag-calculator doorway)", () => {
+  it("?cycle=last opens the payment-cycle inspector in last mode (the fx-drag deep-link shape)", () => {
     mockRouterQuery = { cycle: "last" };
     vi.mocked(useWalletContext).mockReturnValue({
       address: "0xabc",

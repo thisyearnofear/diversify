@@ -74,8 +74,11 @@ today; the **HashKey** APAC ledger is deployed and seeded but stays behind an
 decisions do not route to it before then. Walletless visitors can inspect a
 labeled instructional decision before connecting.
 
-**What it is:** a bounded, verifiable savings Guardian, with the FX-risk
-intelligence it runs on as the layer other products can consume.
+**What it is:** the measurement layer for currency risk — a bounded,
+verifiable Guardian whose per-cycle FX-drag report leads for import
+businesses (`/fx-drag-calculator` is the public wedge), whose savings
+protection earns the retail trust that funnels into it, and whose
+intelligence other products can consume.
 **What it is not:** a payment rail, a trading terminal, a DeFi control panel,
 or a yield farming dashboard.
 
@@ -101,7 +104,7 @@ application of it and the revenue destination.
 
 | Layer | What it is | Who consumes it |
 |---|---|---|
-| **FX-risk intelligence layer (the highest-value application; the revenue destination)** | Quantifies per-purchase-cycle currency drag for SMEs and autonomously flattens it. Chain-aware settlement ledger, 0G evidence anchoring, open SDK, and enterprise gateway for rails players. | SME importers/traders; external agents and rails players that license the intelligence |
+| **FX-risk intelligence layer (the lead surface, the highest-value application, and the revenue destination)** | Quantifies per-purchase-cycle currency drag for SMEs and autonomously flattens it. The public wedge is the interactive drag report itself — no sign-up, four numbers, one honest cost. Chain-aware settlement ledger, 0G evidence anchoring, open SDK, and enterprise gateway for rails players. | SME importers/traders; external agents and rails players that license the intelligence |
 | **Guardian savings app (where the bound is proven)** | The DiversiFi Guardian — a savings protection agent for volatile economies. Exercises the full loop end-to-end and funnels retail trust into the business tier. | End users in emerging markets who want protection without complexity; developed-market savers and businesses who trade with emerging markets or want values/philosophy-aligned diversification; individual entrepreneurs who graduate to the importer archetype |
 
 Both layers rest on the same claim in [`guardian.md`](./guardian.md) — bounds

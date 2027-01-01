@@ -284,7 +284,7 @@ duplicated `NETWORKS`/`NETWORK_TOKENS` config between `apps/web/config` and
 shared · kill the silent Celo fallback in `getTokenAddresses`/`getChainAssets` ·
 surface chain notices and a swap error taxonomy in the UI.
 
-## 5 · SME FX — the commercial destination
+## 5 · SME FX — the commercial destination, and the lead surface
 
 Thesis: any business that earns in one currency and must purchase in another
 carries FX risk on working capital during the window between sale and supplier
@@ -294,6 +294,30 @@ protection layer on top of them is unserved**. The Ghanaian importer is the wedg
 because cedi volatility makes the bleed undeniable; the problem is not African, it
 is universal — it scales with volatility, not geography.
 
+**The December 2026 market research (`research/metis-rise-market/`) hardened this
+into the lead strategy, and killed the alternative.** Savers answer currency
+debasement with dollars plus simple trusted hedges — not multi-currency baskets:
+Lemon consolidated everything into USDT; even Mento's own users chose cUSD 78.5%
+over cKES 14.2%; no successful retail basket product exists anywhere. And the
+regional-currency instruments a basket would need cannot fill — KESm's sampled
+pool held ~$119 of USDm, BRLm/COPm/PHPm supplies sit in the tens of thousands of
+dollars. Two consequences, now implemented: retail protection plans allocate only
+across what actually trades (dollars, treasury yield, gold, euros) with regional
+currencies demoted to *measured* exposures — and **measurement itself is the
+asset nobody else ships**. The SME payment-cycle FX-drag report is that asset in
+its most monetisable form: acute pain, per-cycle cadence, a buyer with working
+capital at stake. It is the lead surface (`/fx-drag-calculator` is the
+interactive report itself, zero clicks to the number, walletless); retail is the
+trust funnel behind it, not the pitch in front of it.
+
+**Execution-rails honesty, same evidence.** The rotation direction the wedge
+needs — local stable → dollars — remains correct, but the Mento pools it routes
+through are exactly as thin as the research measured. Cycle protection therefore
+stays fail-closed and advisory-first: live-quote sizing, market-closed and
+unfunded states never execute, and no surface may promise coverage the pools
+cannot deliver. Execution scales only as corridor liquidity proves itself in
+evidence, never ahead of it.
+
 Funnel, one person at two levels of trust: retail (trust) → business (revenue) →
 protocol (rails players license the intelligence + Guardian-as-a-service). The
 graduation moment is designed, not hoped for — the retail scorecard shows what
@@ -302,7 +326,10 @@ CTA is "run this on your business."
 
 Shipped: purchase-cycle data model (wallet-signed CRUD, address derived from
 signature, never a client `userAddress`), per-cycle FX drag report (Shield/Home,
-walletless), cycle-aware Guardian execution with **fail-closed** scoping —
+walletless), the interactive report as the public landing surface itself
+(`/fx-drag-calculator` — the LastCycleDrag engine embedded on the page, the
+"Track your next payment" hand-off seeding the draft into the product),
+cycle-aware Guardian execution with **fail-closed** scoping —
 `CYCLE_PROTECTION` auto-execution restricted to Celo-only permissions and verified
 Mento funding rails (KES/COP/PHP/BRL → cUSD), per-cycle idempotency, two-tick
 no-double-execute tests, unsupported currencies advisory-only, second-stage

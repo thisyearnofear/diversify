@@ -1,5 +1,6 @@
 import "../styles/globals.css";
 import type { AppProps } from "next/app";
+import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import Head from "next/head";
 import dynamic from "next/dynamic";
@@ -48,15 +49,31 @@ const headMeta = (
   </Head>
 );
 
+// Public content pages — no wallet providers, no boot gate. Server-rendered
+// in full so crawlers and link-unfurlers see real content and OG tags (the
+// boot shell would hide both). These pages never touch wallet context; their
+// hand-offs navigate into the app, which loads providers there.
+const PUBLIC_CONTENT_PATHS = new Set(["/fx-drag-calculator"]);
+
 export default function App({ Component, pageProps }: AppProps) {
   const [ready, setReady] = useState(false);
   const { isInMiniPay } = useAppInit();
+  const router = useRouter();
 
   // Gate hydration until client-side init is complete.
   // Privy, Wagmi, and wallet hooks access localStorage/window during hydration.
   useEffect(() => {
     setReady(true);
   }, []);
+
+  if (PUBLIC_CONTENT_PATHS.has(router.pathname)) {
+    return (
+      <>
+        {headMeta}
+        <Component {...pageProps} isInMiniPay={isInMiniPay} />
+      </>
+    );
+  }
 
   if (!ready) {
     // Server-rendered boot shell: the same waiting object the tabs use, so

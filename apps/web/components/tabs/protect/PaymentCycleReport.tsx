@@ -2,7 +2,8 @@
  * PaymentCycleReport — the payment-cycle FX tool, two modes on one draft:
  * "Next payment" (forward FX drag scenario + cycle monitoring opt-in) and
  * "Last cycle" (the historical engine over a trailing 73-day window).
- * /fx-drag-calculator is now a doorway into "Last cycle".
+ * /fx-drag-calculator embeds the same LastCycleDrag engine as the public
+ * landing surface; its forward hand-off lands here in "Next payment" mode.
  */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';

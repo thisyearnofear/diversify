@@ -1,9 +1,10 @@
 /**
- * LastCycleDrag — the historical FX-drag engine as an inspector body.
+ * LastCycleDrag — the historical FX-drag engine, shared by two surfaces:
+ * the inspector body inside the app, and the public /fx-drag-calculator
+ * landing page where it IS the wedge (zero clicks to the number).
  * Representative scenario over a trailing window (73 days ending 2 days
  * before today), not an audit of the user's actual payment dates.
- * The forward half of this inspector is "Next payment";
- * the standalone /fx-drag-calculator page is now a doorway here.
+ * The forward half of the inspector is "Next payment".
  */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';

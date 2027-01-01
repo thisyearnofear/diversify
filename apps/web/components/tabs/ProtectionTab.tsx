@@ -187,7 +187,7 @@ export default function ProtectionTab({
   // graduation / payment-cycle transition). Independent of any slice.
   const cycleOpen = mode.kind === "cycle";
   // The inspector's two engines — the `cycle` intent and ?cycle=1 open the
-  // forward report; the /fx-drag-calculator doorway lands on 'last'.
+  // forward report; /fx-drag-calculator hands off into 'next' with the draft seeded.
   const cycleMode = mode.kind === "cycle" ? mode.report : "next";
   const openCycle = useCallback(
     (m: "next" | "last" = "next") => dispatch({ type: "openCycle", report: m }),
@@ -263,8 +263,8 @@ export default function ProtectionTab({
     if (router.query.sleeve === "rwa") {
       dispatch({ type: "selectSlice", token: SLEEVE_ID });
     } else if (router.query.cycle === "1" || router.query.cycle === "last") {
-      // ?cycle=1 opens the payment-cycle inspector's forward report; the
-      // /fx-drag-calculator doorway lands on ?cycle=last (historical engine).
+      // ?cycle=1 opens the payment-cycle inspector's forward report;
+      // ?cycle=last is the historical engine (the fx-drag deep-link shape).
       openCycle(router.query.cycle === "last" ? "last" : "next");
     }
     if (router.query.serv === "1" || router.query.serv === "true") {
