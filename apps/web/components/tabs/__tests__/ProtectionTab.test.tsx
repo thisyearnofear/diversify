@@ -1381,6 +1381,14 @@ describe("ProtectionTab — instrument shapes", () => {
     expect(screen.getByTestId("payment-cycle-report")).toHaveAttribute("data-mode", "next");
   });
 
+  it("?cycle=next opens the forward report — the /fx-drag-calculator wedge hand-off shape", () => {
+    mockRouterQuery = { cycle: "next" };
+    mockFinancialStrategy = null;
+    render(<ProtectionTab userRegion="USA" portfolio={EMPTY_PORTFOLIO} />);
+    expect(screen.getByTestId("payment-cycle-report")).toHaveAttribute("data-mode", "next");
+    expect(screen.queryByTestId("shield-ring")).not.toBeInTheDocument();
+  });
+
   it("?cycle=last opens the payment-cycle inspector in last mode (the fx-drag deep-link shape)", () => {
     mockRouterQuery = { cycle: "last" };
     vi.mocked(useWalletContext).mockReturnValue({

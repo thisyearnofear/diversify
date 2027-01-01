@@ -262,8 +262,10 @@ export default function ProtectionTab({
     if (!router.isReady) return;
     if (router.query.sleeve === "rwa") {
       dispatch({ type: "selectSlice", token: SLEEVE_ID });
-    } else if (router.query.cycle === "1" || router.query.cycle === "last") {
-      // ?cycle=1 opens the payment-cycle inspector's forward report;
+    } else if (router.query.cycle === "1" || router.query.cycle === "next" || router.query.cycle === "last") {
+      // ?cycle=1 / ?cycle=next opens the payment-cycle inspector's forward
+      // report — "next" is the /fx-drag-calculator wedge's hand-off shape,
+      // carrying a seeded draft the visitor must see the moment they land;
       // ?cycle=last is the historical engine (the fx-drag deep-link shape).
       openCycle(router.query.cycle === "last" ? "last" : "next");
     }
