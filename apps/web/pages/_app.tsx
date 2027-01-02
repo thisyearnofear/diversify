@@ -2,6 +2,7 @@ import "../styles/globals.css";
 import type { AppProps } from "next/app";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
+import { captureLandingSource } from "@/lib/attribution";
 import Head from "next/head";
 import dynamic from "next/dynamic";
 import { Inter } from "next/font/google";
@@ -63,6 +64,9 @@ export default function App({ Component, pageProps }: AppProps) {
   // Gate hydration until client-side init is complete.
   // Privy, Wagmi, and wallet hooks access localStorage/window during hydration.
   useEffect(() => {
+    // Content-attribution capture runs for every entry path — the public
+    // artifact pages are exactly where content traffic lands.
+    captureLandingSource();
     setReady(true);
   }, []);
 

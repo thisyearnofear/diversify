@@ -6,6 +6,7 @@
  */
 
 import { apiUrl } from '@/lib/api-url';
+import { sessionSource } from '@/lib/attribution';
 
 const SESSION_KEY = 'diversifi-anon-session';
 
@@ -28,7 +29,12 @@ export function trackFunnelEvent(event: string, props?: Record<string, string>):
   const id = sessionId();
   if (!id) return;
 
-  const body = JSON.stringify({ sessionId: id, event, props });
+  // First-touch content attribution: the channel code captured at landing
+  // rides every event in the session — analysis dedupes by sessionId. Never
+  // overrides an explicit prop the caller set.
+  const src = sessionSource();
+  const mergedProps = src ? { src, ...props } : props;
+  const body = JSON.stringify({ sessionId: id, event, props: mergedProps });
   try {
     if (navigator.sendBeacon) {
       navigator.sendBeacon(apiUrl('/api/analytics/event'), new Blob([body], { type: 'application/json' }));
