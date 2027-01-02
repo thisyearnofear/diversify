@@ -36,7 +36,11 @@ type Comparison = NonNullable<ReturnType<typeof benchmarkBuyingPower>>;
 function useShortViewport(threshold = 840): boolean {
   const [short, setShort] = useState(false);
   useEffect(() => {
-    const mq = window.matchMedia(`(max-height: ${threshold}px)`);
+    // matchMedia is absent in jsdom and ancient browsers — the codebase
+    // convention (FloatingControls, AppShell) is to treat absence as the
+    // default layout, never a crash: here that means the full-size stage.
+    const mq = window.matchMedia?.(`(max-height: ${threshold}px)`);
+    if (!mq) return;
     const update = () => setShort(mq.matches);
     update();
     mq.addEventListener('change', update);

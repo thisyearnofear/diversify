@@ -62,7 +62,14 @@ export const STRATEGY_PLANS: Record<string, ExposurePlan> = {
     { exposure: 'USD', target: 15, region: 'Treasury yield', why: 'Treasury yield — the compounding leg', prefer: 'yield' },
   ] },
   islamic: { rules: { excludeYield: true }, slices: [
-    { exposure: 'XAU', target: 50, region: 'Global', why: 'Gold — asset-backed, no riba' },
-    { exposure: 'USD', target: 50, region: 'US', why: 'Dollar floor, no interest' },
+    // Floor-first: a currency earns no interest, so the liquid dollar floor
+    // IS the riba-free base — gold is the discretionary layer on top, sized
+    // by the risk dial, never the lead. The earlier 50/50 shape handed the
+    // most conservative segment the riskiest allocation (gold fell ~28% in
+    // 2011–15), and since both legs are USD-denominated a local-currency
+    // rally hits them together — the inversion the 2027-01 external critique
+    // (docs/internal/external-critique-2027-01.md) rightly flagged.
+    { exposure: 'USD', target: 85, region: 'US', why: 'Dollar floor — a currency earns no interest; the riba-free base' },
+    { exposure: 'XAU', target: 15, region: 'Global', why: 'Gold — asset-backed, no riba; volatile and optional, sized by the risk dial' },
   ] },
 };

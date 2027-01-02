@@ -1,5 +1,38 @@
 # Roadmap Log — historical waves & file deltas
 
+### External critique implementation: Islamic floor-first + attribution engine (2027-01-02)
+
+An adversarial design review with an independent AI agent (writeup:
+`docs/internal/external-critique-2027-01.md`) produced a Tier-1 set of
+correct-or-lose items; the ones that were cheap and correct regardless of
+interview outcomes were implemented immediately:
+
+- **Islamic plan restructured floor-first** (`allocation-plans.ts`): USD 85 /
+  XAU 15 replacing XAU 50 / USD 50. The 50/50 shape handed the most
+  conservative segment the riskiest allocation, and both legs being
+  USD-denominated meant a local-currency rally hit them together. A currency
+  earns no interest, so the liquid dollar floor IS the riba-free base; gold is
+  now the discretionary layer the risk dial sizes (Conservative → 90/10).
+  strategies.ts copy no longer claims "Sharia-compliant" — compliance is a
+  claim only a scholar board can make; the copy now describes the structure.
+- **Plan-vs-currency attribution engine**
+  (`packages/shared/src/services/attribution/plan-vs-currency.ts`): pure
+  computation of what the plan did vs holding the local currency, from the
+  user's own deposit dates, in both units of account — the courage-test
+  scaffolding. Honestly reports plan losses (the 2025-rally case) rather than
+  only publishing windows where the plan won. 11 tests pin the honest-negative
+  cases. Not yet wired to a surface — deposits and gold series wiring are the
+  next step.
+- **Projection bands design note** (`docs/internal/projection-bands-design-note.md`):
+  the math and object contract for the eventual walletless-Home goal+projection
+  rebuild — scenario bands from realized history (2022 depreciation / 2025
+  rally / flat), never a smooth line, the rally path renderable at equal
+  prominence.
+- Parked pending the importer interviews: the Home rebuild itself, the
+  USD-earner/recipient architecture evaluation, progressive-conversion
+  laddering for the cycle planner.
+
+
 ### Elysium preparation: remote-first spike, not a submission claim (2026-12-18)
 
 Event preparation for the Elysium Precompiles Hackathon — details in the

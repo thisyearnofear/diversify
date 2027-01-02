@@ -61,7 +61,8 @@ describe('getPlanPreview', () => {
 describe('getArchetypeAllocations', () => {
   it('maps islamic_finance archetype to islamic strategy splits', () => {
     const allocations = getArchetypeAllocations('islamic_finance');
-    expect(allocations[0]?.token).toBe('PAXG');
+    // Floor-first islamic: the liquid dollar slice leads, gold follows.
+    expect(allocations[0]?.token).toBe('cUSD');
     expect(allocations.reduce((s, a) => s + a.percent, 0)).toBe(100);
   });
 
@@ -79,7 +80,7 @@ describe('floorPercent / legsForRisk — the dollar-floor dial', () => {
   const buenVivir = STRATEGY_ALLOCATIONS.buen_vivir;
 
   it('floorPercent sums only dollar legs', () => {
-    expect(floorPercent(islamic)).toBe(50);
+    expect(floorPercent(islamic)).toBe(85);
     expect(floorPercent(buenVivir)).toBe(50);
   });
 
@@ -89,12 +90,13 @@ describe('floorPercent / legsForRisk — the dollar-floor dial', () => {
     expect(legsForRisk(islamic, undefined)).toBe(islamic);
   });
 
-  // Updated for exposure plans: islamic's cUSD 30 + USDC 20 legs were the
-  // same exposure and are now one USD 50 slice.
-  it('Conservative raises the floor by 15 (islamic: XAU 35 / USD 65)', () => {
+  // Floor-first islamic (2027-01): USD 85 / XAU 15 baseline — Conservative
+  // shifts the floor toward its 90% cap, gold compresses to the discretionary
+  // layer the critique argued it should be.
+  it('Conservative raises the floor by 15 (islamic: cUSD 90 / PAXG 10)', () => {
     expect(legsForRisk(islamic, 'Conservative')).toMatchObject([
-      { token: 'PAXG', exposure: 'XAU', percent: 35, why: 'Gold — asset-backed, no riba' },
-      { token: 'cUSD', exposure: 'USD', percent: 65, why: 'Dollar floor, no interest' },
+      { token: 'cUSD', exposure: 'USD', percent: 90 },
+      { token: 'PAXG', exposure: 'XAU', percent: 10 },
     ]);
   });
 
@@ -159,7 +161,7 @@ describe('describePlanDelta', () => {
         STRATEGY_ALLOCATIONS.islamic,
         legsForRisk(STRATEGY_ALLOCATIONS.islamic, 'Conservative'),
       ),
-    ).toBe('dollar floor 50% → 65%');
+    ).toBe('dollar floor 85% → 90%');
   });
 
   it('adds-only phrasing', () => {

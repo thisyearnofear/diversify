@@ -35,8 +35,8 @@ describe('planCardContent', () => {
       expect(c!.targets.reduce((sum, t) => sum + t.ideal, 0)).toBe(100);
     }
     expect(planCardContent('islamic')!.targets).toEqual([
-      { region: 'Gold', ideal: 50 },
-      { region: 'Dollar', ideal: 50 },
+      { region: 'Dollar', ideal: 85 },
+      { region: 'Gold', ideal: 15 },
     ]);
     expect(planCardContent('confucian')!.targets).toEqual([
       { region: 'Dollar', ideal: 70 },

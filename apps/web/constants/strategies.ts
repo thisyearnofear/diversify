@@ -79,9 +79,12 @@ export const STRATEGIES: Strategy[] = [
         nativeName: 'Sharia-Compliant',
         icon: '☪️',
         tagline: 'Wealth as trust',
-        description: 'Sharia-compliant wealth building. No interest, asset-backed investments, zakat-conscious portfolio.',
-        values: ['Halal investments', 'No riba', 'Zakat obligation'],
-        example: 'Asset-backed tokens, gold (PAXG), no interest',
+        // Riba-free by structure, not by certification: no interest anywhere
+        // in the plan. Compliance is a claim only a scholar board can make —
+        // until one reviews it, the copy says what the structure does, no more.
+        description: 'Riba-free by structure. No interest anywhere — a dollar floor leads, gold is an optional asset-backed layer.',
+        values: ['No riba', 'Asset-backed', 'Floor-first'],
+        example: 'Dollar floor, optional gold (PAXG), no interest',
         regions: ['Middle East', 'North Africa', 'Global'],
     },
     {

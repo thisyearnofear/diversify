@@ -77,15 +77,15 @@ describe('scorePlanAlignment', () => {
 });
 
 describe('scorePlanAlignment — exposure against exposure', () => {
-  const ISLAMIC = STRATEGY_ALLOCATIONS.islamic; // XAU 50 / USD 50
+  const ISLAMIC = STRATEGY_ALLOCATIONS.islamic; // USD 85 / XAU 15 (floor-first)
   const CONFUCIAN = STRATEGY_ALLOCATIONS.confucian; // USD 70 / USD-yield 30
 
   it('counts USDC, USDT and USDG toward the Dollar slice', () => {
     const held = new Map([
-      ['PAXG', 50],
-      ['USDC', 20],
-      ['USDT', 20],
-      ['USDG', 10],
+      ['PAXG', 15],
+      ['USDC', 35],
+      ['USDT', 30],
+      ['USDG', 20],
     ]);
     const result = scorePlanAlignment(ISLAMIC, held, 1000, { excludeYield: true });
     expect(result.score).toBe(100);
@@ -97,19 +97,19 @@ describe('scorePlanAlignment — exposure against exposure', () => {
   });
 
   it('counts Hyperliquid GOLD as gold when held', () => {
-    const result = scorePlanAlignment(ISLAMIC, new Map([['GOLD', 50], ['USDm', 50]]), 1000);
+    const result = scorePlanAlignment(ISLAMIC, new Map([['GOLD', 15], ['USDm', 85]]), 1000);
     expect(result.score).toBe(100);
   });
 
   it('a yield dollar never counts toward an Islamic plan', () => {
     const result = scorePlanAlignment(
       ISLAMIC,
-      new Map([['PAXG', 50], ['USDY', 50]]),
+      new Map([['PAXG', 15], ['USDY', 85]]),
       1000,
       { excludeYield: true },
     );
     expect(result.legs.find((l) => l.token === 'cUSD')?.held).toBe(0);
-    expect(result.score).toBe(50); // 100 − 0.5 × (50 gap + 50 outside)
+    expect(result.score).toBe(15); // 100 − 0.5 × (85 gap + 85 outside)
   });
 
   it('splits one exposure across a liquid and a yield leg by instrument', () => {

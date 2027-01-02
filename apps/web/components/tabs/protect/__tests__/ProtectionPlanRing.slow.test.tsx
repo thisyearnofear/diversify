@@ -456,7 +456,8 @@ describe('ProtectionPlanRing — tokenized-asset lens', () => {
     // Other plan legs are still drawn (quiet), still tappable.
     expect(screen.getByRole('button', { name: /^Dollar — plan/ })).toBeInTheDocument();
     expect(screen.getByText('tokenized assets')).toBeInTheDocument();
-    expect(screen.getByText('50%')).toBeInTheDocument();
+    // Floor-first islamic: gold is the 15% discretionary layer, not half the plan.
+    expect(screen.getByText('15%')).toBeInTheDocument();
     expect(screen.getByText('PAXG · of this plan')).toBeInTheDocument();
   });
 
