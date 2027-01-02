@@ -78,6 +78,22 @@ describe("useSignalDetector — content.shieldMorph", () => {
     expect(result.current.config.content.shieldMorph).toBe("plan");
   });
 
+  it("long_term_savings demotes the walletless-importer default to saver", () => {
+    m.countryCode = "GH";
+    m.moneyPurpose = "long_term_savings";
+    const { result } = renderHook(() => useSignalDetector());
+    expect(result.current.persona).toBe("ghanaian_saver");
+    expect(result.current.config.content.shieldMorph).toBe("plan");
+  });
+
+  it("everyday_buffer demotes the walletless-importer default to saver", () => {
+    m.countryCode = "GH";
+    m.moneyPurpose = "everyday_buffer";
+    const { result } = renderHook(() => useSignalDetector());
+    expect(result.current.persona).toBe("ghanaian_saver");
+    expect(result.current.config.content.shieldMorph).toBe("plan");
+  });
+
   it("upcoming_payment overrides a plan persona to cycle", () => {
     m.countryCode = "US";
     m.currencyCode = "USD";

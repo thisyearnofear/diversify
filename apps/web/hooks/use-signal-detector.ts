@@ -212,6 +212,15 @@ function resolvePersona(
         : "generic_user"; // keep geo-based but show business surfaces
     }
   }
+  else if (
+    (onboarding.moneyPurpose === "long_term_savings" || onboarding.moneyPurpose === "everyday_buffer") &&
+    (persona === "ghanaian_importer" || persona === "philippine_bpo")
+  ) {
+    // Explicit savings intent outranks the business morph: the importer/BPO
+    // classification for a walletless visitor is inference, the onboarding
+    // answer is the user telling us what this money is for.
+    persona = persona === "ghanaian_importer" ? "ghanaian_saver" : "apac_user";
+  }
   else if (onboarding.philosophy === "islamic" && onboarding.userGoal === "inflation_protection") {
     // Islamic Finance + inflation protection = conservative saver
     // Can refine us_saver/european_user into a more specific persona
